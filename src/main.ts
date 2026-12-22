@@ -25,6 +25,7 @@ import { dorme, liga, toca, trilha, calaTrilha, alternaSom, alternaMusica } from
 import { AMULETOS } from './jogo/amuletos';
 import { caminhoDepois, guarda, le, liberada, ondeParou, proxima, relogio, vence } from './jogo/jornada';
 import { mantemAcesa } from './tela';
+import { vista, ajustaVista } from './vista';
 
 const PASSO = 1 / 60;
 const GUARDA = 0.14; // um botão apertado um pouco cedo ainda vale por este tempo
@@ -273,17 +274,26 @@ class Rua extends Phaser.Scene {
     const i = this.intro; this.mostraHistoria(); if (!i) return false;
     trilha(0, 0); for (const s of i.passo(dt)) toca(s);
     if (i.fim) { this.acabaIntro(); this.mostraHistoria(); return false; }
-    i.desenha(this.tela.context, performance.now() / 1000, dt); this.tela.refresh(); if (this.msg.textContent) this.msg.textContent = '';
+    this.cena(g => i.desenha(g, performance.now() / 1000, dt)); this.tela.refresh(); if (this.msg.textContent) this.msg.textContent = '';
     return true;
   }
 
   /** Deixa o texto da apresentação na mesma escala e posição da tela do jogo. */
   encaixa() {
-    const c = this.game.canvas.getBoundingClientRect(), p = this.texto.parentElement!.getBoundingClientRect(), s = this.texto.style;
+    // celular comprido: a imagem alarga para ocupar a tela, em vez de deixar faixa preta dos lados
+    if (TOQUE && ajustaVista(innerWidth / innerHeight)) { this.tela.setSize(vista.w, 180); this.scale.setGameSize(vista.w, 180); return; } // o resize chama de novo
+    const r = this.game.canvas.getBoundingClientRect(), u = r.height / 180, c = { left: r.left + vista.m * u, top: r.top, width: 320 * u }; // a cena de 320 no meio
+    const p = this.texto.parentElement!.getBoundingClientRect(), s = this.texto.style;
     for (const [n, v] of [['--u', c.width / 320], ['--x', c.left - p.left], ['--y', c.top - p.top]] as const) this.historia.style.setProperty(n, v + 'px');
     s.setProperty('--u', c.width / 320 + 'px'); s.setProperty('--x', c.left - p.left + 'px'); s.setProperty('--y', c.top - p.top + 'px');
     for (const [n, v] of [['--u', c.width / 320], ['--x', c.left], ['--y', c.top]] as const) document.body.style.setProperty(n, v + 'px');
     this.texto.classList.toggle('estreita', !TOQUE && c.width < 720);
+  }
+  /** Cenas de história são 16:9: ficam no meio, com as margens da tela larga no escuro. */
+  cena(f: (g: CanvasRenderingContext2D) => void) {
+    const g = this.tela.context; g.setTransform(1, 0, 0, 1, 0, 0);
+    if (vista.m) { g.fillStyle = '#000'; g.fillRect(0, 0, vista.w, 180); g.setTransform(1, 0, 0, 1, vista.m, 0); }
+    f(g); g.setTransform(1, 0, 0, 1, 0, 0);
   }
   /** Devolve true enquanto a apresentação ocupa a tela. */
   apresenta(dt: number) {
@@ -296,7 +306,7 @@ class Rua extends Phaser.Scene {
     if (!a) return false;
     trilha(this.fase, a.t > a.revela ? 0 : -1); for (const s of a.passo(dt)) toca(s);
     if (a.fim) { this.abertura = null; return false; }
-    a.desenha(this.tela.context); this.tela.refresh();
+    this.cena(g => a.desenha(g)); this.tela.refresh();
     if (this.msg.textContent) this.msg.textContent = '';
     return true;
   }
@@ -339,7 +349,7 @@ class Rua extends Phaser.Scene {
     if (!this.pula) {
       const antes = performance.now(), c = this.chegada;
       desenha(this.tela.context, this.mundo, antes / 1000, this.semDesenho, c ? { oculto: Math.max(0, 1 - c.t / 0.9) } : {});
-      if (c && c.t < 0.7) { const g = this.tela.context; g.fillStyle = `rgba(0,0,0,${1 - c.t / 0.7})`; g.fillRect(0, 0, 320, 180); }
+      if (c && c.t < 0.7) { const g = this.tela.context; g.fillStyle = `rgba(0,0,0,${1 - c.t / 0.7})`; g.fillRect(0, 0, vista.w, 180); }
       this.tela.refresh();
       this.custo += (performance.now() - antes - this.custo) * 0.05; this.semDesenho = 0;
     }

@@ -27,6 +27,10 @@ export class Buf{
  line(x0,y0,x1,y1,t,m,b=0){const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1)),o=(t-1)/2;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(let j=0;j<t;j++)for(let k=0;k<t;k++)this.p(x+k-o,y+j-o,m,b+(t>1?(j==0?.5:j==t-1?-.6:0):0))}}
  chain(pts,m='stone'){for(let i=0;i+1<pts.length;i++){const[a,b]=pts[i],[c,d]=pts[i+1],n=Math.max(1,Math.round(Math.hypot(c-a,d-b)));for(let k=0;k<n;k++){const x=a+(c-a)*k/n,y=b+(d-b)*k/n;if(k%3<2)this.p(x,y,m,1.4);if(k%3==0)this.p(x,y+1,m,.3)}}}
  copy(o){this.m.set(o.m);this.b.set(o.b)}
+ // cola um quadro mais estreito na coluna x (mesma altura)
+ cola(o,x){for(let y=0;y<this.h;y++){this.m.set(o.m.subarray(y*o.w,(y+1)*o.w),y*this.w+x);this.b.set(o.b.subarray(y*o.w,(y+1)*o.w),y*this.w+x)}}
+ // margens de m colunas: o cenário da borda continua espelhado e some no escuro
+ estende(m){if(!m)return;const W=this.w;for(let y=0;y<this.h;y++){const r=y*W;for(let k=0;k<m;k++){const e=r+m-1-k,d=r+W-m+k,a=r+m+k,z=r+W-m-1-k,q=(k+1)/m*1.6;this.m[e]=this.m[a];this.b[e]=this.b[a]-q;this.m[d]=this.m[z];this.b[d]=this.b[z]-q}}}
  // sprite com contorno. o: {flip, claro: soma de tom, sy: altura, falha: fração de pixels omitidos}
  spr(x,y,f,o={}){const t=o.grande?TMG:TMP,P=o.grande?126:90;t.m.fill(0);t.b.fill(0);t.ox=90;t.oy=P;f(t);const X=Math.round(x+this.ox),Y=Math.round(y+this.oy),sy=o.sy??1,W=t.w,c=o.claro||0;
   const at=(i,j)=>i<0||j<0||i>=W||j>=t.h?0:t.m[j*W+i];
@@ -38,12 +42,12 @@ export class Buf{
     if(m){this.m[z]=m;this.b[z]=t.b[k]+c+(at(i,j-1)?at(i,j+1)?0:-.45:.45)}else if(at(i+1,j)||at(i-1,j)||at(i,j+1)||at(i,j-1))this.m[z]=M.ink}}}
 }
 const TMP=new Buf(180,110),TMG=new Buf(180,146);
-let IM=null;const LZ=new Float32Array(160*90);
+let IM=null,LZ=new Float32Array(160*90);
 // luz calculada em meia resolução; o pontilhado continua por pixel. ls: [x, y, raio, força]
 // feixe: cone no chão {x, y, a: ângulo, w: meia abertura, f: força}
-export function paint(g,b,amb,ls,feixe){IM??=g.createImageData(b.w,b.h);const d=IM.data;LZ.fill(amb);
- for(const[a,c,r,p]of ls)for(let y=0;y<90;y++){const dy=(y*2-c)*1.25;if(Math.abs(dy)<r)for(let x=0;x<160;x++){const dx=x*2-a,q=dx*dx+dy*dy;if(q<r*r)LZ[y*160+x]+=(1-Math.sqrt(q)/r)*p}}
- if(feixe){const{x:X,y:Y,a,w,f}=feixe,c=Math.cos(a),s=Math.sin(a),T=Math.tan(w);for(let y=42;y<90;y++)for(let x=0;x<160;x++){const dx=x*2-X,dy=(y*2-Y)*1.8,u=dx*c+dy*s;if(u>0){const v=Math.abs(dy*c-dx*s)/(u*T+6);if(v<1)LZ[y*160+x]+=f*(1-v*v)*(1-u/520)}}}
+export function paint(g,b,amb,ls,feixe){const LW=b.w>>1;if(!IM||IM.width!==b.w)IM=g.createImageData(b.w,b.h);if(LZ.length!==LW*90)LZ=new Float32Array(LW*90);const d=IM.data;LZ.fill(amb);
+ for(const[a,c,r,p]of ls)for(let y=0;y<90;y++){const dy=(y*2-c)*1.25;if(Math.abs(dy)<r)for(let x=0;x<LW;x++){const dx=x*2-a,q=dx*dx+dy*dy;if(q<r*r)LZ[y*LW+x]+=(1-Math.sqrt(q)/r)*p}}
+ if(feixe){const{x:X,y:Y,a,w,f}=feixe,c=Math.cos(a),s=Math.sin(a),T=Math.tan(w);for(let y=42;y<90;y++)for(let x=0;x<LW;x++){const dx=x*2-X,dy=(y*2-Y)*1.8,u=dx*c+dy*s;if(u>0){const v=Math.abs(dy*c-dx*s)/(u*T+6);if(v<1)LZ[y*LW+x]+=f*(1-v*v)*(1-u/520)}}}
  // luz forte é comprimida: somar lanternas não apaga o relevo do que está perto
- for(let y=0,i=0;y<b.h;y++)for(let x=0;x<b.w;x++,i++){const z=LZ[(y>>1)*160+(x>>1)],l=Math.max(0,Math.min(5,Math.floor((z>.66?.66+(z-.66)*.38:z)*5+b.b[i]+BAY[(y&3)*4+(x&3)]*.95+.3))),c=RGB[b.m[i]||1][l];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}
- g.putImageData(IM,0,0)}
+ for(let y=0,i=0;y<b.h;y++)for(let x=0;x<b.w;x++,i++){const z=LZ[(y>>1)*LW+(x>>1)],l=Math.max(0,Math.min(5,Math.floor((z>.66?.66+(z-.66)*.38:z)*5+b.b[i]+BAY[(y&3)*4+(x&3)]*.95+.3))),c=RGB[b.m[i]||1][l];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}
+ const T=g.getTransform();g.putImageData(IM,T.e,T.f)} // putImageData ignora a transformação: o deslocamento vem dela

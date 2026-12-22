@@ -111,8 +111,9 @@ const calma = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-
 /** A loucura entorta a tela em faixas e deixa um fantasma da imagem. */
 export function enlouquece(g: CanvasRenderingContext2D, k: number, t: number) {
   if (k < 0.12 || calma) return;
-  if (!quadro) { quadro = document.createElement('canvas'); quadro.width = 320; quadro.height = 180; }
+  const W = g.canvas.width; if (!quadro || quadro.width !== W) { quadro = document.createElement('canvas'); quadro.width = W; quadro.height = 180; }
   const q = quadro.getContext('2d')!; q.drawImage(g.canvas, 0, 0);
-  for (let y = 0; y < 180; y += 2) { const d = Math.round(Math.sin(y * 0.07 + t * 3) * k * 6 + Math.sin(y * 0.31 - t * 5) * k * 2); if (d) g.drawImage(quadro, 0, y, 320, 2, d, y, 320, 2); }
-  g.globalAlpha = k * 0.3; g.drawImage(quadro, Math.round(Math.sin(t * 2) * k * 9), 0); g.globalAlpha = 1;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); // a tela inteira entorta, margens incluídas
+  for (let y = 0; y < 180; y += 2) { const d = Math.round(Math.sin(y * 0.07 + t * 3) * k * 6 + Math.sin(y * 0.31 - t * 5) * k * 2); if (d) g.drawImage(quadro, 0, y, W, 2, d, y, W, 2); }
+  g.globalAlpha = k * 0.3; g.drawImage(quadro, Math.round(Math.sin(t * 2) * k * 9), 0); g.restore();
 }

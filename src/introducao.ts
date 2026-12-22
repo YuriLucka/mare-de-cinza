@@ -1,5 +1,6 @@
 // Introdução do jogo: cinco quadros contam o que houve, e o faroleiro chega à rua sem corte até o controle.
 import { Buf, paint, H } from './arte/pixel.js';
+import { vista } from './vista';
 import { keeper, sineira } from './arte/figuras.js';
 import { naufragador } from './arte/naufragador.js';
 import { aguadeiro } from './arte/aguadeiro.js';
@@ -70,11 +71,11 @@ export class Introducao {
     if (q === CHEGADA) this.chegada(g, t, dt);
     else [this.vivo, this.apaga, this.lodo, this.sombras, this.chama][q].call(this, g, k, tv);
     const some = q === CHEGADA ? 1 - this.k * 1.6 : Math.max(1 - this.k * 1.8, (this.k - this.dura + 0.55) * 1.9);
-    if (some > 0) { g.fillStyle = `rgba(6,10,15,${Math.min(1, some)})`; g.fillRect(0, 0, 320, 180); }
+    if (some > 0) { g.fillStyle = `rgba(6,10,15,${Math.min(1, some)})`; g.fillRect(-vista.m, 0, vista.w, 180); }
     // faixas de cinema, que se abrem quando o controle passa para você
     const f = Math.round(14 * (q === CHEGADA ? entre((this.dura - this.k) / 0.8) : 1));
     if (q < CHEGADA) for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(6,10,15,0.22)'; g.fillRect(0, 136 + i * 4, 320, 44); } // fundo escuro em degraus para a frase
-    g.fillStyle = '#060a0f'; g.fillRect(0, 0, 320, f); g.fillRect(0, 180 - f, 320, f);
+    g.fillStyle = '#060a0f'; g.fillRect(-vista.m, 0, vista.w, f); g.fillRect(-vista.m, 180 - f, vista.w, f); // cobre também as margens da tela larga
   }
 
   private agua(t: number, ate: number, tom: number) { // mar da linha do horizonte até a beira; abaixo dela, lodo

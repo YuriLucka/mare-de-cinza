@@ -12,6 +12,7 @@ import { desenhaArena, fundoArena, fundoProfano, peliculaDeSangue, vidaChefe } f
 import { CemiterioDeNavios } from './jogo/naufragador';
 import { desenhaNaufragador, fundoCemiterio } from './desenhoNaufragador';
 import { TOQUE } from './toque';
+import { vista } from './vista';
 import { Bairro } from './jogo/bairro';
 import type { Mochila } from './jogo/itens';
 import { desenhaBairro, frenteDoBairro, arDoBairro } from './desenhoBairro';
@@ -24,7 +25,9 @@ import { desenhaCthulhu, fundoCthulhu, enlouquece } from './desenhoCthulhu';
 import type { Mundo, Evento } from './jogo/mundo';
 import { FAROLEIRO, REDEIRO, MOREIA, SINEIRA, NAUFRAGADOR, AGUADEIRO, VIUVA, CTHULHU } from './jogo/regras';
 
-const fundo: any = rua(), b: any = new Buf(320, 180);
+const fundo: any = rua(), estreito: any = new Buf(320, 180);
+// a tela larga do celular: bairros desenham direto nela; arenas desenham em 320 e são coladas no meio
+let largo: any = new Buf(320, 180), b: any = estreito;
 let faiscas: { x: number; y: number; vx: number; vy: number; t: number; m: string }[] = [];
 let cortes: { x: number; y: number; t: number; a: number }[] = [], entrePo = 0, emEsquiva = false;
 let rastro: { x: number; y: number; lado: number }[] = [], achou = 0, ultimo: unknown;
@@ -62,7 +65,9 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   const treme = (ls: number[][]) => ls.map(([x, y, r, k], i) => [x, y, r + Math.sin(t * 6 + i * 2) * 1.5, k]); // velas e lampiões tremulam
   const luzes: number[][] = treme(LUZES.rua);
   const coisas: [number, () => void][] = []; // [profundidade, desenho]
-  b.ox = -cam;
+  if (largo.w !== vista.w) largo = new Buf(vista.w, 180);
+  const MG = vista.m; b = bairro ? largo : estreito; const T0 = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); // quem chama pode estar deslocado (introdução); volta a ele no fim
+  b.ox = (bairro ? MG : 0) - cam;
   const clima = bairro && desenhaBairro(bairro, b, coisas, luzes, t);
   if (!bairro) b.copy(w instanceof Arena ? (w.fase2 || w.s.estado === 'morta' ? fundoProfano : fundoArena) : w instanceof CemiterioDeNavios ? fundoCemiterio : w instanceof Cisterna ? fundoCisterna : w instanceof Salina ? fundoSalina : w instanceof FimDoMundo ? fundoCthulhu : fundo);
   if (w instanceof Arena) { luzes.length = 0; luzes.push(...treme(LUZES.nave)); desenhaArena(w, b, coisas, luzes, t); }
@@ -149,11 +154,13 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   luzes.push([f.x - f.lado * (cinto ? 8 : 12), f.y - (cinto ? 5 : 9) - salto, (42 + vida * 108) * brilho * w.ef.luz + Math.sin(t * 7) * 2, f.estado === 'morto' ? 0.12 : (0.42 + vida * 0.55) * (brilho + 1) / 2 * (1 - (cinema.oculto ?? 0))]);
   if (M.lanterna === 'lente' && f.estado !== 'morto') for (let i = 1; i < 6; i++) luzes.push([f.x + f.lado * i * 24, f.y - 8, 24 + i * 3, 0.26 * brilho * (1 - i / 8) * (0.4 + vida * 0.6)]);
   if (w.sinal > 0) escuro += 3.2 * Math.min(1, w.sinal);
-  b.ox = 0; if (cam) for (const l of luzes) l[0] -= cam;
+  b.ox = bairro ? MG : 0; for (const l of luzes) l[0] += MG - cam;
   if (bairro) frenteDoBairro(b, bairro, t);
-  paint(g, b, (0.1 + vida * 0.12 * brilho) * escuro, luzes, feixe);
+  else { largo.cola(b, MG); largo.estende(MG); }
+  paint(g, largo, (0.1 + vida * 0.12 * brilho) * escuro, luzes, feixe && MG ? { ...feixe, x: (feixe as { x: number }).x + MG } : feixe);
   const s = Math.round(w.tremor);
   if (s) g.drawImage(g.canvas, Math.round((H(t * 60, 1) - 0.5) * s), Math.round((H(t * 60, 2) - 0.5) * s));
+  g.setTransform(vista.w / 320, 0, 0, 1, 0, 0); // chuva, poeira e películas cobrem a tela toda
   if (bairro) arDoBairro(g, bairro, t);
   else if (w instanceof Salina) arDaSalina(g, w, t);
   else if (w instanceof Arena && w.fase2) peliculaDeSangue(g, w, t);
@@ -169,6 +176,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
     for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const d = Math.min(x, y, 319 - x, 179 - y); if (d > 13) { if (y > 13 && y < 166) x = Math.max(x, 305); continue; } if (BAY[(y & 3) * 4 + (x & 3)] + 0.5 < a * (1 - d / 14)) g.fillRect(x, y, 1, 1); }
   }
 
+  g.setTransform(1, 0, 0, 1, MG, 0); // daqui em diante, em posição da cena do meio: painel, barras, setas
   if (f.estado === 'abrindo') {
     g.fillStyle = '#060a0f'; g.fillRect(f.x - cam - 13, f.y - 42, 26, 4);
     g.fillStyle = '#f2c94c'; g.fillRect(f.x - cam - 12, f.y - 41, 24 * Math.min(1, f.t / FAROLEIRO.abrirArca), 2);
@@ -198,11 +206,12 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   const louco = w instanceof FimDoMundo ? w.loucura : 0; enlouquece(g, louco, t);
   if (w instanceof FimDoMundo && !w.venceu) vidaChefe(g, 'CTHULHU', w.c.vida / CTHULHU.vida, 3);
   if (!cinema.semPainel) hud(g, louco > 0.45 ? Math.abs(Math.sin(t * 1.7)) : vida, t, f.folego / FAROLEIRO.folego, f.recuperavel / FAROLEIRO.chama, f);
-  if (cinema.semPainel) return;
+  if (cinema.semPainel) return g.setTransform(T0);
   // arma nova e item do cinto no painel; material recém-achado sobe do lado
   if (f.arma !== 'arpao' && f.arma !== 'gancho') { g.fillStyle = '#060a0f'; g.fillRect(30, 20, 20, 14); g.fillStyle = '#1d343c'; g.fillRect(31, 21, 16, 12); g.drawImage(telaDoItem(f.arma), 3, 4, 16, 14, 31, 20, 16, 14); }
   const n = M.cinto[M.usa], x0 = 52 + Math.min(6, f.frascos) * 7; g.fillStyle = '#060a0f'; g.fillRect(x0, 20, 23, 14); g.fillStyle = '#1d343c'; g.fillRect(x0 + 1, 21, 15, 12); g.globalAlpha = n ? 1 : 0.35; g.drawImage(telaDoItem(M.usa), 3, 5, 16, 12, x0 + 1, 21, 15, 12); g.globalAlpha = 1;
   text(g, String(Math.min(9, n)), x0 + 18, 25, n ? '#efe4bf' : '#4f5f56');
   if (w.caiu && (w.caiu.t += dt) < 1.4) g.drawImage(telaDoItem(w.caiu.q), Math.round(f.x - cam - 11), Math.round(f.y - 66 - w.caiu.t * 8));
   if (bairro?.temChave) { g.fillStyle = '#060a0f'; g.fillRect(x0 + 25, 20, 11, 14); g.fillStyle = '#e0803a'; g.fillRect(x0 + 28, 22, 5, 4); g.fillRect(x0 + 30, 26, 1, 6); g.fillRect(x0 + 31, 29, 2, 1); g.fillRect(x0 + 31, 31, 2, 1); g.fillStyle = '#060a0f'; g.fillRect(x0 + 30, 23, 1, 2); }
+  g.setTransform(T0);
 }

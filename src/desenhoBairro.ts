@@ -1,5 +1,6 @@
 // Desenho dos bairros: camadas, inimigos, marcas no chão, esconderijos e porta.
 import { H } from './arte/pixel.js';
+import { vista } from './vista';
 import { docaSeca, aqueduto, estradaDoSal, fundoDoMar, rombo, comporta, veu, limiar } from './arte/bairros.js';
 import { bicho, submerso, marca } from './arte/bichos.js';
 import { ITENS, esconderijo, fresta, trava } from './arte/itens.js';
@@ -25,7 +26,7 @@ export const prepara = (id: NomeBairro) => { if (id !== 'rua') prontos[id] ??= p
 type Coisa = [number, () => void];
 
 export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[][], t: number) {
-  const D = w.def, perto = (x: number, m = 60) => x - w.cam > -m && x - w.cam < 320 + m; luzes.length = 0;
+  const D = w.def, perto = (x: number, m = 60) => x - w.cam > -m - vista.m && x - w.cam < 320 + vista.m + m; luzes.length = 0;
   let clima = { escuro: 1, brilho: 1, chao: 'cobble' };
   if (w instanceof RuaDoPorto) { compoe(b, w.cam); desenhaRua(w, b, coisas, luzes, t); }
   else {
@@ -68,7 +69,7 @@ export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[
 export function frenteDoBairro(b: any, w: Bairro, t: number) {
   const id = w.def.id; if (id === 'rua' || id === 'doca') return estacas(b, w.cam);
   for (let i = 0; i < 10; i++) {
-    const x = 130 + i * 205 - Math.round(w.cam) * 1.35; if (x < -20 || x > 340) continue;
+    const x = 130 + i * 205 - Math.round(w.cam) * 1.35; if (x < -20 - vista.m || x > 340 + vista.m) continue;
     if (id === 'aqueduto') for (let y = 0; y < 26 + H(i, 7) * 22; y++) { if (y % 5 < 3) b.rect(x - 1, y, 3, 1, 'ink'); else b.p(x, y, 'ink'); }
     else if (id === 'estrada') for (const [d, h] of [[-5, 12], [0, 20], [6, 9]]) b.poly([[x + d - 3, 180], [x + d, 180 - h - H(i, d + 9) * 6], [x + d + 4, 180]], 'sal', -1.6);
     else for (let k = -1; k < 2; k++) { let q = x + k * 6; for (let y = 180; y > 154 - H(i, k + 3) * 16; y--) { q += Math.sin(y * 0.2 + t + k) * 0.5; b.rect(q, y, 3, 1, 'ink'); } }

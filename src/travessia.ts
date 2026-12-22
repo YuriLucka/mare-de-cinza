@@ -44,15 +44,16 @@ export class Travessia {
       desenha(g, sai.mundo, agora, dt, { semPainel: true, oculto: k * 1.2, extra: sai.extra }); return this.escuro(g, k);
     }
     if (this.etapa === 'meio') {
-      if (meio.tipo === 'porta') { g.fillStyle = '#000'; g.fillRect(0, 0, 320, 180); return; }
-      return this.desenhaCarta(g, meio, t, agora);
+      if (meio.tipo === 'porta') { g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, 180); return; }
+      g.fillStyle = '#050608'; g.fillRect(0, 0, g.canvas.width, 180); // a carta é 16:9; as margens ficam no escuro
+      g.setTransform(1, 0, 0, 1, (g.canvas.width - 320) / 2, 0); this.desenhaCarta(g, meio, t, agora); g.setTransform(1, 0, 0, 1, 0, 0); return;
     }
     if (this.etapa === 'chega' && chega) {
       desenha(g, chega.mundo, agora, dt, { semPainel: t > 1.6 ? false : true, oculto: Math.max(0, 1 - t / 0.9), extra: chega.extra });
       return this.escuro(g, 1 - entre(t / 0.7));
     }
   }
-  private escuro(g: CanvasRenderingContext2D, k: number) { if (k > 0) { g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, 0, 320, 180); } }
+  private escuro(g: CanvasRenderingContext2D, k: number) { if (k > 0) { g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, 0, g.canvas.width, 180); } }
 
   private desenhaCarta(g: CanvasRenderingContext2D, m: Extract<Meio, { tipo: 'carta' }>, t: number, agora: number) {
     this.papel ??= carta(m.paradas, m.de);
