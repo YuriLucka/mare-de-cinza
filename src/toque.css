@@ -1,0 +1,73 @@
+/* Celular: só a cena e os controles. No computador nada disto aparece. */
+#menu, #controles, #porteiro { display: none }
+.toque { position: fixed; inset: 0; height: 100dvh; background: #060a0f; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; --e: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px) }
+.toque > #teclas, .toque [hidden] { display: none !important }
+.toque kbd { display: none }
+.toque #msg { position: absolute; pointer-events: none; top: 6px; left: calc(var(--x) + 98 * var(--u)); right: calc(max(12px, var(--d)) + 122px); min-height: 0; padding: 0; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 0 #060a0f, 0 0 6px #060a0f, 0 0 10px #060a0f; transition: opacity .6s }
+.toque #msg.some { opacity: 0 }
+.toque #apresenta { font-size: max(15px, calc(6.2 * var(--u))) }
+.toque #historia button { min-height: 44px; padding: 0 16px }
+
+/* analógico */
+.toque #controles { display: block; position: absolute; inset: 0; pointer-events: none }
+#polegar { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; pointer-events: auto; touch-action: none }
+#polegar i { position: absolute; left: calc(max(12px, var(--e)) + 14px); bottom: 26px; width: 150px; font-style: normal; font-size: 15px; line-height: 1.25; text-shadow: 0 0 6px #060a0f, 0 1px 0 #060a0f; transition: opacity .4s }
+#polegar.usado i { opacity: 0 }
+#anel { position: absolute; width: 128px; height: 128px; margin: -64px 0 0 -64px; background-size: 100% 100%; image-rendering: pixelated; opacity: 0; transition: opacity .15s }
+#anel.vivo { opacity: .85 }
+#anel.leve { filter: saturate(.35) }
+#pino { position: absolute; left: 35px; top: 35px; width: 58px; height: 58px; background-size: 100% 100%; image-rendering: pixelated }
+
+/* botões: --r e --b são a distância da borda direita e de baixo */
+.bt { position: absolute; pointer-events: auto; touch-action: none; box-sizing: border-box; width: calc(var(--n) * 2px); height: calc(var(--n) * 2px); padding: 0; border: 0; background: var(--solto) center / 100% 100% no-repeat; image-rendering: pixelated; opacity: .9; right: calc(max(12px, var(--d)) + var(--r)); bottom: calc(10px + var(--b)) }
+.bt img { display: block; width: 40px; height: 40px; margin: -6px auto 0; image-rendering: pixelated; pointer-events: none }
+.bt span { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); padding: 0 6px; background: #060a0f; color: #efe4bf; font: 700 12px/16px "Alegreya Sans", system-ui, sans-serif; white-space: nowrap }
+.bt b { position: absolute; right: -2px; top: -2px; min-width: 20px; font: 400 20px/20px "Jersey 15", system-ui, sans-serif; background: #f2c94c; color: #1a1410 }
+.bt b:empty { display: none }
+.bt.preso { background-image: var(--preso); opacity: 1; transform: scale(.94) }
+.bt.vazio { opacity: .45 }
+.bt.chama { opacity: 1; animation: pede .8s infinite alternate }
+@keyframes pede { to { filter: brightness(1.6) } }
+.bt-atacar { --r: 0px; --b: 0px }
+.bt-atacar img { width: 60px; height: 60px }
+.bt-esquivar { --r: 102px; --b: 0px }
+.bt-querosene { --r: 92px; --b: 82px }
+.bt-transformar { --r: 14px; --b: 104px }
+.bt-trocarArma { --r: 17px; --b: 176px }
+.bt-abrir { --r: 166px; --b: 78px }
+.bt-usar { --r: 184px; --b: 0px }
+.bt-bolsa, .bt-pausa { bottom: auto; top: 8px }
+.bt-pausa { --r: 0px }
+.bt-bolsa { --r: 60px }
+.bt-bolsa img, .bt-pausa img { width: 30px; height: 30px; margin-top: -4px }
+.bt-pausa span { display: none }
+.bt-pausa img { margin-top: 0 }
+
+/* entrada: vire o celular, depois tela cheia */
+.toque #porteiro { display: grid; position: fixed; inset: 0; z-index: 2; place-content: center; justify-items: center; gap: 10px; padding: 16px 24px; text-align: center; background: #060a0f }
+#porteiro strong { font: 400 64px/1 "Jersey 15", system-ui, sans-serif }
+#porteiro p { margin: 0; font-size: 19px; max-width: 40ch; text-wrap: balance }
+#porteiro #dica-iphone { font-size: 15px; color: #b9c2ac }
+#porteiro button { font: 700 20px "Alegreya Sans", system-ui, sans-serif; min-height: 56px; padding: 0 28px; background: #f2c94c; color: #1a1410; border: 0 }
+#porteiro.em-pe button, #porteiro.em-pe #dica-iphone, #porteiro:not(.em-pe) .vire, #porteiro:not(.em-pe) .aparelho { display: none }
+.aparelho { width: 54px; height: 96px; margin: 14px; border: 5px solid #dcb95a; box-shadow: inset 0 0 0 4px #060a0f, inset 0 0 0 60px #1d4850; animation: vira 2.4s infinite }
+@keyframes vira { 0%, 25% { transform: none } 60%, 100% { transform: rotate(-90deg) } }
+
+/* pausa */
+.toque #placar { overflow: auto; align-content: safe center; gap: 6px; padding: 8px max(16px, var(--d)) 8px max(16px, var(--e)); touch-action: pan-y }
+.toque #placar.com-menu { background: #060a0fe6 }
+.toque #placar p { font-size: 17px }
+.toque #placar p:empty, .toque #placar.com-menu > p { display: none }
+.toque #placar strong { font-size: 44px }
+.toque #placar.capa strong { font-size: 72px }
+.toque #placar > button { margin: 4px 0 }
+.toque .com-menu #menu { display: grid; gap: 8px; max-width: 720px }
+.toque #menu > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 }
+.toque #cont { flex: 1 1 100%; text-align: center }
+.toque #menu button { margin: 0; font: 700 16px "Alegreya Sans", system-ui, sans-serif; min-height: 44px; padding: 0 14px; background: #12303a; color: #efe4bf; border: 2px solid #335054 }
+.toque #menu [aria-current=true] { border-color: #f2c94c }
+.toque #menu [aria-pressed=false] { color: #b9c2ac; text-decoration: line-through }
+@media (prefers-reduced-motion: reduce) {
+  .aparelho, .bt.chama { animation: none }
+  .aparelho { transform: rotate(-90deg) }
+}

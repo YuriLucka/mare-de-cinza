@@ -1,0 +1,77 @@
+#bolsa { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; background: #0a1a22; font-size: 17px; line-height: 1.35 }
+#bolsa[hidden], #lugar[hidden] { display: none }
+#bolsa header { display: flex; align-items: stretch; gap: 8px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); border-bottom: 2px solid #335054; overflow-x: auto }
+#bolsa [role=tablist] { display: flex; gap: 2px; flex: 1 }
+#bolsa button { font: inherit; text-align: left; color: #efe4bf; background: #12303a; border: 2px solid #335054; cursor: pointer; margin: 0; border-radius: 0 }
+#bolsa header button { min-height: 44px; padding: 0 14px; white-space: nowrap; background: none; border-color: transparent; border-bottom: 0; color: #b9c2ac }
+#bolsa [role=tab] { font: 400 24px/1 "Jersey 15", system-ui, sans-serif }
+#bolsa [role=tab][aria-selected=true] { background: #1d4850; color: #f2c94c }
+.fecha i { font-style: normal }
+#bolsa header .fecha { font-weight: 700; color: #1a1410; background: #f2c94c; margin-bottom: 6px }
+.corpo { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)) }
+.corpo { display: flow-root; padding-inline: max(16px, env(safe-area-inset-left, 0px), calc(50% - 540px)) !important }
+.corpo h2 { font: 400 28px/1.1 "Jersey 15", system-ui, sans-serif; margin-block: 0 4px; color: #f2c94c }
+.corpo p { margin-block: 0 12px; color: #b9c2ac }
+.corpo * + h2 { margin-top: 20px }
+.corpo img, .vazio { width: 44px; height: 44px; image-rendering: pixelated; grid-row: 1 / span 4; align-self: start }
+.vazio { border: 2px dashed #335054; box-sizing: border-box }
+
+/* cartão: figura à esquerda, textos à direita */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; padding: 0; list-style: none; margin-block: 0 }
+.cartoes > *, .opcoes > button, .espacos > button { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; align-content: start; padding: 8px 12px; min-height: 60px }
+#bolsa .cartoes > li, #bolsa .fixo { background: #0e2730 }
+.corpo i { font-style: normal; color: #f2c94c }
+.corpo .vazio + small, .corpo small { color: #b9c2ac; font-size: 15px }
+.corpo em { font-size: 15px; color: #b9c2ac }
+.corpo span { display: block }
+#bolsa .corpo [aria-pressed=true] { border-color: #f2c94c; background: #1d4850 }
+#bolsa .corpo .acabou img, #bolsa .corpo [aria-disabled=true] img { opacity: .4 }
+#bolsa .corpo [aria-disabled=true] { background: none; cursor: default }
+
+.vestir { display: grid; grid-template-columns: 190px 250px 1fr; gap: 16px; align-items: start }
+.retrato { background: #12303a; border: 2px solid #335054; display: grid; place-items: center }
+.retrato canvas { width: 100%; image-rendering: pixelated }
+.vestir dl { margin: 10px 0 0 }
+.vestir dl div { display: flex; justify-content: space-between; gap: 8px }
+.vestir dt { color: #b9c2ac }
+.vestir dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums }
+.espacos, .opcoes { display: grid; gap: 6px }
+.opcoes p { margin-top: 6px }
+
+.mapa canvas { display: block; width: 100%; max-width: 966px; image-rendering: pixelated; margin-bottom: 16px }
+.rota { list-style: none; padding: 0 0 0 26px; position: relative; display: grid; gap: 14px }
+.rota::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; border-left: 2px dashed #7d6a3c }
+.rota li { position: relative }
+.rota li::before { content: ""; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; background: #0a1a22; border: 2px solid #7d6a3c }
+.rota .aceso::before { background: #ffc64a; border-color: #f2c94c }
+.rota .escuro { color: #b9c2ac }
+.rota b { font-size: 20px }
+.rota button { min-height: 44px; padding: 0 16px; margin-top: 6px; font-weight: 700 }
+.corpo blockquote { margin-block: 0 14px; padding: 12px 16px; background: #dccfa4; color: #2a2118; font-size: 19px }
+.corpo blockquote b { display: block; font-size: 15px }
+.corpo .perdida { background: none; color: #b9c2ac; border: 2px dashed #335054; font-size: 17px }
+#bolsa .descansa { display: block; min-height: 52px; padding: 0 22px; margin-block: 0 6px; margin-inline: 0; min-width: 240px; font-weight: 700; text-align: center; background: #f2c94c; color: #1a1410; border-color: #f2c94c }
+
+/* nome do bairro ao entrar */
+#lugar { position: absolute; pointer-events: none; left: 0; right: 0; top: calc(var(--y) + 62 * var(--u)); text-align: center; font: 400 max(44px, calc(22 * var(--u)))/1 "Jersey 15", system-ui, sans-serif; text-shadow: 0 2px 0 #060a0f, 0 0 12px #060a0f, 0 0 24px #060a0f; animation: lugar 3.4s both }
+@keyframes lugar { 0%, 100% { opacity: 0 } 18%, 72% { opacity: 1 } }
+#cont { align-self: center; color: #b9c2ac }
+
+@media (max-width: 900px) {
+  .vestir { grid-template-columns: 1fr 1fr }
+  .dele { grid-column: 1 / -1; display: grid; grid-template-columns: 110px 1fr; gap: 14px }
+  .vestir dl { margin: 0 }
+}
+@media (max-width: 560px) { .vestir { grid-template-columns: 1fr } .espacos { grid-template-columns: 1fr 1fr } .espacos > button { grid-template-columns: 1fr } #bolsa header { flex-wrap: wrap } }
+@media (max-width: 760px) { #bolsa [role=tab] { font-size: 20px; padding: 0 8px } #bolsa header { gap: 4px } #bolsa header .fecha { padding: 0 10px; position: sticky; right: 0 } .fecha i { display: none } }
+/* celular deitado: três colunas compactas */
+.toque #bolsa { font-size: 15px }
+.toque .corpo { padding-top: 10px }
+@media (orientation: landscape) and (max-height: 500px) {
+  .vestir { grid-template-columns: 120px minmax(150px, 210px) 1fr; gap: 10px }
+  .dele { grid-column: auto; display: block }
+  .espacos > button { min-height: 48px; padding: 4px 8px; grid-template-columns: 36px 1fr; column-gap: 8px }
+  .espacos img, .espacos .vazio { width: 36px; height: 36px }
+  #bolsa header { padding-top: 4px }
+}
+.contra { font-style: normal; font-size: 0.72em; color: #f0a040; margin-left: 0.4em; white-space: nowrap; }

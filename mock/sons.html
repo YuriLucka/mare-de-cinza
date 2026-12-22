@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: trilhas e sons</title>
+<meta name="claude:search" content="Página para ouvir a trilha sonora e os efeitos de um jogo de ação gótico em pixel art. Cada lugar e cada chefe tem uma faixa sintetizada, com versão calma e versão tensa, e cada golpe tem seu som. Botões tocam as faixas e os efeitos sobre fundo escuro.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}button:focus-visible{outline:2px solid #f2c94c;outline-offset:2px}
+body{margin:0;background:#05080c;color:#efe4bf;font-family:Georgia,serif}main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-weight:400;font-size:30px;margin:0 0 8px}h2{font-weight:400;font-size:22px;margin:34px 0 10px;color:#d8302c}h3{font-weight:400;font-size:17px;margin:20px 0 8px;color:#cfc6a4}
+.sub{max-width:78ch;color:#cfc6a4;line-height:1.5}
+#faixas{list-style:none;padding:0;margin:0}#faixas li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1d2a30}#faixas b{min-width:190px;font-weight:400;font-size:18px}
+button{font:inherit;font-size:15px;color:#efe4bf;background:#0f1b23;border:1px solid #2a4044;padding:9px 14px;margin:3px 6px 3px 0;cursor:pointer;min-height:44px}button:hover{border-color:#f2c94c}button[aria-pressed=true]{background:#3a1418;border-color:#d8302c}
+#para{background:#140a0c}
+</style></head><body><main>
+<h1>Trilhas e sons</h1>
+<p class="sub">Tudo é sintetizado na hora pelo jogo, sem arquivo de áudio. Cada lugar tem a sua faixa, com melodia, acordes e percussão próprios. A segunda versão entra quando alguém nota você ou quando o chefe chega à metade da vida. Use fones para ouvir o lado de onde cada efeito vem.</p>
+<h2>Trilhas</h2>
+<ul id="faixas"></ul>
+<p><button id="para" type="button">Parar a música</button></p>
+<h2>Efeitos</h2>
+<div id="efeitos"></div>
+</main><script src="sons.js"></script></body></html>

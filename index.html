@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#060a0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="icon" href="/icone-192.png"><title>Maré de Cinza</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0a1a22;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}
+#jogo{flex:1;min-height:0}#palco{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#apresenta{position:absolute;pointer-events:none;left:calc(var(--x) + 14*var(--u));top:calc(var(--y) + 137*var(--u));width:calc(212*var(--u));font-size:calc(6.2*var(--u));line-height:1.25;text-shadow:0 2px 0 #060a0f;animation:surge .5s}#apresenta[hidden]{display:none}
+#apresenta strong{display:block;color:#f2c94c;font-size:1.2em}#apresenta p{margin:.15em 0 0}#apresenta span{display:block;position:absolute;left:calc(262*var(--u));top:calc(27*var(--u));white-space:nowrap;color:#b9c2ac}
+#apresenta kbd{font-size:.8em}#apresenta.estreita{left:16px;right:16px;width:auto;top:calc(var(--y) + 180*var(--u) + 10px);font-size:16px}#apresenta.estreita span{position:static;display:inline-block;margin-top:8px}
+/* em janela estreita o texto fica abaixo da cena, no lugar dos botões */
+#palco:has(#apresenta.estreita:not([hidden]))~*{visibility:hidden}
+#historia{position:absolute;pointer-events:none;left:var(--x);top:var(--y);width:calc(320*var(--u));height:calc(180*var(--u));text-align:center}#historia[hidden]{display:none}#historia>*{transition:opacity .6s}#historia .some{opacity:0}
+#historia strong{position:absolute;left:0;right:0;top:30%;font:400 calc(34*var(--u))/1 "Jersey 15",system-ui,sans-serif;text-shadow:0 calc(1*var(--u)) 0 #060a0f,0 0 calc(10*var(--u)) #060a0f}
+#historia p{position:absolute;left:12%;right:12%;bottom:calc(4*var(--u));margin:0;font-size:max(17px,calc(8.4*var(--u)));line-height:1.2;text-wrap:balance;text-shadow:0 1px 0 #060a0f,0 0 8px #060a0f,0 0 16px #060a0f}
+#historia button{position:absolute;right:8px;bottom:0;pointer-events:auto;font:15px "Alegreya Sans",system-ui,sans-serif;min-height:calc(14*var(--u));padding:0 10px;background:none;color:#b9c2ac;border:0;cursor:pointer}#historia button:hover{color:#f2c94c}
+#placar.capa{background:#060a0f}#placar.capa strong{font-size:clamp(56px,10vw,110px)}
+@keyframes surge{from{opacity:0}}@media(prefers-reduced-motion:reduce){#apresenta,#placar{animation:none}#historia>*{transition:none}}
+#jogo canvas{image-rendering:pixelated}
+#msg{position:relative;z-index:2;min-height:1.5em;text-align:center;font-weight:700;color:#f2c94c;padding:6px 16px}
+#jogo{overflow:hidden}
+#teclas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;padding:0 16px 12px;color:#b9c2ac}
+#fases{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-bottom:8px}#fases button{font:inherit;min-height:36px;padding:0 14px;background:#12303a;color:#efe4bf;border:2px solid #335054;cursor:pointer}button:focus-visible{outline:2px solid #f2c94c;outline-offset:2px}
+#fases [aria-current=true]{border-color:#f2c94c}#fases small{font-size:15px;color:#f2c94c}#fases small:not(:empty){margin-left:6px}
+#placar{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:16px;background:#060a0fb8;animation:surge .5s}#placar[hidden]{display:none}
+#placar strong{font:400 clamp(40px,6vw,68px)/1 "Jersey 15",system-ui,sans-serif}#placar p{margin:0;max-width:46ch;font-size:20px;text-wrap:balance}#placar button{font:700 18px "Alegreya Sans",system-ui,sans-serif;min-height:46px;margin-top:10px;padding:0 22px;background:#f2c94c;color:#1a1410;border:0;cursor:pointer}#placar kbd{background:#1a1410}
+kbd{font:700 14px system-ui;background:#1d343c;color:#efe4bf;padding:1px 7px}
+</style></head><body>
+<div id="palco"><div id="jogo"></div><div id="apresenta" role="status" hidden><strong></strong><p></p><span><kbd>J</kbd> lutar</span></div><div id="lugar" aria-hidden="true" hidden></div><div id="historia" role="status" hidden><strong class="some">Maré de Cinza</strong><p class="some"></p><button type="button">Pular introdução</button></div><div id="placar" role="status" hidden><strong></strong><p></p><button type="button"> <kbd>Enter</kbd></button>
+<div id="menu"><div><button type="button" id="menu-recomeca">Recomeçar a fase</button><button type="button" id="menu-musica" aria-pressed="true">Música</button><button type="button" id="menu-som" aria-pressed="true">Som</button></div></div></div></div>
+<div id="bolsa" role="dialog" aria-label="Bolsa" hidden></div>
+<div id="controles" hidden><div id="polegar"><i>Encoste o polegar aqui e arraste</i></div><div id="anel"><div id="pino"></div></div></div>
+<div id="porteiro" hidden><div class="aparelho"></div><strong>Maré de Cinza</strong><p class="vire">Vire o celular para jogar.</p><button type="button">Jogar em tela cheia</button><p id="dica-iphone">No iPhone, para tela cheia de verdade: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.</p></div>
+<div id="msg" role="status"></div>
+<div id="fases"><button type="button" id="ver-intro">Ver a introdução</button><span id="cont"></span></div>
+<div id="teclas"><span><kbd>WASD</kbd> andar</span><span><kbd>Shift</kbd> passo leve</span><span><kbd>J</kbd> atacar</span><span><kbd>Espaço</kbd> esquivar</span><span><kbd>K</kbd> transformar</span><span><kbd>Q</kbd> trocar arma</span><span><kbd>E</kbd> abrir, acender, ler</span><span><kbd>F</kbd> querosene</span><span><kbd>G</kbd> usar item</span><span><kbd>T</kbd> trocar item</span><span><kbd>I</kbd> bolsa</span><span><kbd>C</kbd> casaco</span><span><kbd>R</kbd> recomeçar</span><span><kbd>P</kbd> pausar</span><span><kbd>N</kbd> música</span><span><kbd>M</kbd> som</span></div>
+<script type="module" src="/src/main.ts"></script></body></html>

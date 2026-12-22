@@ -1,0 +1,21 @@
+{
+  "name": "mare-de-cinza",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "mock": "rolldown mock/cenas.ts --file mock/cenas.js --format iife && rolldown mock/fundos.ts --file mock/fundos.js --format iife"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
