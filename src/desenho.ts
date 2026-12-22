@@ -13,6 +13,7 @@ import { CemiterioDeNavios } from './jogo/naufragador';
 import { desenhaNaufragador, fundoCemiterio } from './desenhoNaufragador';
 import { TOQUE } from './toque';
 import { vista } from './vista';
+import { opcoes } from './opcoes';
 import { Bairro } from './jogo/bairro';
 import type { Mochila } from './jogo/itens';
 import { desenhaBairro, frenteDoBairro, arDoBairro } from './desenhoBairro';
@@ -158,7 +159,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   if (bairro) frenteDoBairro(b, bairro, t);
   else { largo.cola(b, MG); largo.estende(MG); }
   paint(g, largo, (0.1 + vida * 0.12 * brilho) * escuro, luzes, feixe && MG ? { ...feixe, x: (feixe as { x: number }).x + MG } : feixe);
-  const s = Math.round(w.tremor);
+  const s = opcoes.tremor ? Math.round(w.tremor) : 0; // há quem enjoe: as opções desligam o tremor
   if (s) g.drawImage(g.canvas, Math.round((H(t * 60, 1) - 0.5) * s), Math.round((H(t * 60, 2) - 0.5) * s));
   g.setTransform(vista.w / 320, 0, 0, 1, 0, 0); // chuva, poeira e películas cobrem a tela toda
   if (bairro) arDoBairro(g, bairro, t);

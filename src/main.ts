@@ -26,6 +26,8 @@ import { AMULETOS } from './jogo/amuletos';
 import { caminhoDepois, guarda, le, liberada, ondeParou, proxima, relogio, vence } from './jogo/jornada';
 import { mantemAcesa } from './tela';
 import { vista, ajustaVista } from './vista';
+import { MenuTitulo, desenhaTitulo, type Salvo } from './titulo';
+import { opcoes, aplica, PainelOpcoes } from './opcoes';
 
 const PASSO = 1 / 60;
 const GUARDA = 0.14; // um botão apertado um pouco cedo ainda vale por este tempo
@@ -69,7 +71,7 @@ class Rua extends Phaser.Scene {
   primeira(): Fase { const f = ORDEM.find(q => FASES[q][0] === location.hash); return f && this.aberta(f) ? f : ondeParou(this.jornada); }
   /** Farolete aceso em bairro ainda não vencido: a jornada continua dali. */
   retoma() { const id = DISTRITO[this.fase]; return !!id && this.jornada.recordes[this.fase] === undefined && this.jornada.mochila.farois.includes(id); }
-  salva() { this.salvoHa = 0; guarda(this.jornada, cofre()); }
+  salva() { this.salvoHa = 0; guarda(this.jornada, cofre()); try { cofre()?.setItem('mare-de-cinza-tempo', String(Math.round(this.jogado))); } catch { /* sem espaço */ } }
   abre() { return DISTRITO[this.fase] ? null : new Cinematica(this.fase as FaseChefe, matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /** Escolher a fase mostra a apresentação; recomeçar com R vai direto à luta. */
   comeca(fase: Fase = this.fase, apresenta = true, volta = false, tempo = volta ? this.tempo : 0) { if (!this.aberta(fase)) return; this.reliquiaSoou = false; this.travessia = null; this.chegada = null; this.guardaBolsa(); this.salva(); this.intro = null; this.convite = false; this.placar.classList.remove('capa'); this.fase = fase; this.mundo = this.nova(volta); this.abertura = apresenta ? this.abre() : null; this.fila.clear(); this.tempo = tempo; this.fimHa = this.resto = 0; this.contou = this.pausado = false; this.mostraPlacar(); this.mostraJornada(); this.anuncia(!volta); history.replaceState(null, '', FASES[fase][0]); }
@@ -89,19 +91,24 @@ class Rua extends Phaser.Scene {
     for (const tecla of ['J', 'SPACE', 'ENTER']) k.on('keydown-' + tecla, (e: KeyboardEvent) => this.tocaIntro(e.repeat));
     this.historia.querySelector('button')!.addEventListener('click', () => this.acabaIntro());
     document.getElementById('ver-intro')!.addEventListener('click', e => { liga(); this.conta(); (e.currentTarget as HTMLElement).blur(); });
-    for (const tecla of ['P', 'ESC']) k.on('keydown-' + tecla, (e: KeyboardEvent) => { if (!e.repeat) this.pausa(!this.pausado); });
+    for (const tecla of ['P', 'ESC']) k.on('keydown-' + tecla, (e: KeyboardEvent) => { if (!e.repeat && !this.painel.aberto) this.pausa(!this.pausado); });
     k.on('keydown-ENTER', (e: KeyboardEvent) => { if (!e.repeat) this.segue(); });
     window.addEventListener('blur', () => this.pausa(true));
     k.on('keydown-N', alternaMusica);
     k.on('keydown-M', alternaSom);
-    k.on('keydown-R', () => { if (!this.bolsa.aberta) this.comeca(this.fase, false); });
+    k.on('keydown-R', () => { if (!this.bolsa.aberta && !this.convite && !this.painel.aberto) this.comeca(this.fase, false); });
     k.on('keydown-I', (e: KeyboardEvent) => { if (!e.repeat) this.bolsa.aberta ? this.pausa(false) : this.abreBolsa(); });
-    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO'].forEach((tecla, i) => k.on('keydown-' + tecla, () => { if (!this.bolsa.aberta) this.comeca(ORDEM[i]); }));
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'ZERO'].forEach((tecla, i) => k.on('keydown-' + tecla, () => { if (!this.bolsa.aberta && !this.convite && !this.painel.aberto) this.comeca(ORDEM[i]); }));
     const primeiro = document.getElementById('ver-intro')!;
     ORDEM.forEach((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.fase = String(f); b.innerHTML = `<kbd>${(i + 1) % 10}</kbd> ${NOMES[f]}<small></small>`; primeiro.before(b); });
     document.querySelectorAll<HTMLButtonElement>('button[data-fase]').forEach(b => b.addEventListener('click', () => { liga(); this.comeca(Number(b.dataset.fase) as Fase); b.blur(); }));
     if (TOQUE) this.celular(); else this.input.on('pointerdown', () => { liga(); if (this.intro) this.tocaIntro(false); else if (this.abertura) this.abertura.avanca(); else if (this.travessia) this.travessia.pula(); else if (!this.pausado && !this.convite) this.fila.set('atacar', GUARDA); });
     this.placar.querySelector('button')!.addEventListener('click', () => { liga(); this.segue(); });
+    // a pausa traz os lugares abertos, Opções e a volta ao título; a página fica só com o jogo
+    const fases = document.getElementById('fases')!; fases.hidden = false; document.getElementById('menu')!.append(fases);
+    const ao = (id: string, f: () => void) => document.getElementById(id)!.addEventListener('click', e => { liga(); (e.currentTarget as HTMLElement).blur(); f(); });
+    ao('menu-recomeca', () => this.comeca(this.fase, false)); ao('menu-opcoes', () => this.abreOpcoes()); ao('menu-titulo', () => this.voltaAoTitulo());
+    aplica();
     this.mostraJornada();
     this.convida(); if (TOQUE) this.poePorteiro();
     this.scale.on('resize', () => this.encaixa()); this.encaixa(); this.anuncia(!this.retoma());
@@ -153,7 +160,7 @@ class Rua extends Phaser.Scene {
   /** O botão do placar: continua, tenta de novo ou vai para a próxima fase. */
   segue() {
     if (this.placar.hidden) return;
-    if (this.convite) return this.conta();
+    if (this.convite) return;
     if (this.pausado) this.pausa(false);
     else if (this.mundo.venceu) this.comeca(proxima(this.jornada, this.fase));
     else this.comeca(this.fase, false, this.mundo instanceof Bairro && this.mundo.aceso);
@@ -195,17 +202,13 @@ class Rua extends Phaser.Scene {
   celular() {
     document.body.classList.add('toque');
     this.texto.querySelector('span')!.textContent = 'Toque para lutar';
-    document.getElementById('menu')!.append(document.getElementById('fases')!);
     this.controles = new Controles(b => this.aperta(b));
     // na história e na apresentação dos chefes, qualquer ponto da tela avança
     document.getElementById('palco')!.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest('button')) return; liga(); if (this.intro) this.tocaIntro(false); else if (this.travessia) this.travessia.pula(); else this.abertura?.avanca(); });
     document.addEventListener('visibilitychange', () => { dorme(document.hidden); if (document.hidden) this.pausa(true); });
-    const ao = (id: string, f: (b: HTMLElement) => void) => { const b = document.getElementById(id)!; b.addEventListener('click', () => { liga(); f(b); }); };
-    const vira = (b: HTMLElement) => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-    ao('menu-recomeca', () => this.comeca(this.fase, false)); ao('menu-musica', b => { alternaMusica(); vira(b); }); ao('menu-som', b => { alternaSom(); vira(b); });
   }
   /** Só depois do convite: assim o botão de tela cheia já começa a história na primeira visita. */
-  poePorteiro() { this.porteiro = new Porteiro(() => { liga(); if (this.convite) this.conta(); else if (this.pausado) this.pausa(false); }, () => this.pausa(true)); }
+  poePorteiro() { this.porteiro = new Porteiro(() => { liga(); if (this.pausado) this.pausa(false); }, () => this.pausa(true)); }
   aperta(b: Botao) {
     liga(); if (this.abertura || this.intro || this.convite || this.pausado) return;
     if (b === 'bolsa') this.abreBolsa(); else if (b === 'pausa') this.pausa(true); else this.fila.set(b, GUARDA);
@@ -225,10 +228,34 @@ class Rua extends Phaser.Scene {
   // --- introdução: toca sozinha só na primeira visita; o botão da tela inicial também libera o som
   intro: Prologo | null = null; travessia: Travessia | null = null; private destino: Fase = 1; private chegada: { t: number; x: number } | null = null; private caiuSoou = false; private morteSoou = false; private reliquiaSoou = false; convite = false; private desde = 0;
   historia = document.getElementById('historia')!;
-  convida() {
-    let vista = true; try { vista = !!cofre()?.getItem('mare-de-cinza-intro'); } catch { /* sem cofre, vai direto ao jogo */ }
-    if (vista || location.hash) return;
-    this.convite = true; this.placar.classList.add('capa'); const [h, p, b] = this.placar.children; h.textContent = 'Maré de Cinza'; p.textContent = 'Melhor com som.'; b.firstChild!.textContent = 'Começar '; this.placar.hidden = false;
+  // --- tela de título: o jogo sempre abre nela, a não ser por um endereço direto (#sineira, para testar)
+  menuTitulo = new MenuTitulo({ continua: () => this.continua(), novo: () => this.novoJogo(), opcoes: () => this.abreOpcoes() });
+  painel = new PainelOpcoes();
+  jogado = Number(cofre()?.getItem('mare-de-cinza-tempo')) || 0; // segundos de jogo, para o Continuar
+  convida() { if (!location.hash) this.abreTitulo(); }
+  /** Tem o que continuar: já viu a história ou já venceu alguém. */
+  salvo(): Salvo | null {
+    const j = this.jornada; let viu = false; try { viu = !!cofre()?.getItem('mare-de-cinza-intro'); } catch { /* sem cofre */ }
+    if (!viu && !Object.keys(j.recordes).length && !Object.keys(j.ate).length) return null;
+    const s = Math.round(this.jogado), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return { onde: NOMES[ondeParou(j)], lugares: ORDEM.filter(f => this.aberta(f)).length, tempo: h ? `${h}h ${m}min` : `${m}min` };
+  }
+  abreTitulo() {
+    this.convite = true; this.abertura = null; this.intro = null; this.travessia = null; this.placar.hidden = true; this.historia.hidden = true; this.msg.textContent = '';
+    document.getElementById('lugar')!.hidden = true; calaTrilha(); this.menuTitulo.abre(this.salvo());
+  }
+  voltaAoTitulo() { this.guardaBolsa(); this.salva(); this.pausado = false; this.mostraPlacar(); this.abreTitulo(); }
+  continua() {
+    this.menuTitulo.fecha(); const f = ondeParou(this.jornada); this.fase = f; const r = this.retoma();
+    this.comeca(f, true, r, r ? this.jornada.ate[f] ?? 0 : 0);
+  }
+  novoJogo() {
+    if (this.salvo()) { this.jornada = le(undefined); guarda(this.jornada, cofre()); this.jogado = 0; try { cofre()?.removeItem('mare-de-cinza-intro'); } catch { /* sem cofre */ } }
+    this.menuTitulo.fecha(); this.conta();
+  }
+  abreOpcoes() {
+    const titulo = this.menuTitulo.visivel; this.input.keyboard!.disableGlobalCapture(); // as setas mexem nas barras de volume
+    this.painel.abre(() => { this.input.keyboard!.enableGlobalCapture(); if (titulo) (document.querySelector<HTMLElement>('#titulo nav button.sel'))?.focus(); });
   }
   conta() { this.comeca(1, false); document.getElementById('lugar')!.hidden = true; this.intro = new Prologo(matchMedia('(prefers-reduced-motion: reduce)').matches); this.desde = performance.now(); }
   acabaIntro() { try { cofre()?.setItem('mare-de-cinza-intro', '1'); } catch { /* vai aparecer de novo, sem problema */ } this.comeca(1, false); }
@@ -318,8 +345,9 @@ class Rua extends Phaser.Scene {
     if (this.apresenta(dt)) return;
     if (this.narra(dt)) return;
     if (this.travessia) return this.atravessando(dt);
-    if (this.pausado || this.convite) return;
-    this.resto += dt;
+    if (this.convite) { if (!this.painel.aberto) trilha(0, 0); desenhaTitulo(this.tela.context, performance.now() / 1000); this.tela.refresh(); return; }
+    if (this.pausado) return;
+    this.jogado += dt; this.resto += dt;
     while (this.resto >= PASSO) {
       this.resto -= PASSO;
       const f = this.mundo.f, { estado, arma, casaco } = f, w = this.mundo;
@@ -344,6 +372,7 @@ class Rua extends Phaser.Scene {
     for (const e of evs) { toca(e.som, e.x - cam, arma); if (e.som === 'acerto' && (arma === 'ancora' || arma === 'remo')) toca('pesado', e.x - cam); }
     if (evs.some(e => e.som === 'achado') && m.pegou && !this.reliquiaSoou) { this.reliquiaSoou = true; toca('reliquia'); }
     efeitos(evs);
+    if (TOQUE && opcoes.vibra) { if (evs.some(e => e.som === 'dor')) navigator.vibrate?.(45); else if (evs.some(e => e.som === 'acerto')) navigator.vibrate?.(12); } // o golpe chega na mão
     // aparelho lento desenha um quadro sim, um não; a luta continua no mesmo passo
     this.semDesenho += dt; this.pula = !this.pula && this.custo > 12;
     if (!this.pula) {

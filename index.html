@@ -25,13 +25,51 @@ body{display:flex;flex-direction:column;background:#0a1a22;color:#efe4bf;font:17
 #placar{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:16px;background:#060a0fb8;animation:surge .5s}#placar[hidden]{display:none}
 #placar strong{font:400 clamp(40px,6vw,68px)/1 "Jersey 15",system-ui,sans-serif}#placar p{margin:0;max-width:46ch;font-size:20px;text-wrap:balance}#placar button{font:700 18px "Alegreya Sans",system-ui,sans-serif;min-height:46px;margin-top:10px;padding:0 22px;background:#f2c94c;color:#1a1410;border:0;cursor:pointer}#placar kbd{background:#1a1410}
 kbd{font:700 14px system-ui;background:#1d343c;color:#efe4bf;padding:1px 7px}
+#titulo{position:absolute;inset:0;z-index:3}#titulo[hidden],#opcoes[hidden]{display:none}
+#titulo .nome{position:absolute;left:calc(var(--x) + 17.6*var(--u));top:calc(var(--y) + 18*var(--u));margin:0;font:400 calc(30*var(--u))/.9 "Jersey 15",system-ui,sans-serif;text-shadow:0 calc(1.2*var(--u)) 0 #060a0f,0 0 calc(9*var(--u)) #060a0f}
+#titulo .lema{position:absolute;left:calc(var(--x) + 18.5*var(--u));top:calc(var(--y) + 52*var(--u));margin:0;font-size:max(13px,calc(5.4*var(--u)));color:#b9c2ac;text-shadow:0 1px 0 #060a0f,0 0 8px #060a0f}
+#titulo nav{position:absolute;left:calc(var(--x) + 16*var(--u));top:calc(var(--y) + 72*var(--u));display:flex;flex-direction:column;gap:calc(1.5*var(--u))}
+#titulo nav button{all:unset;cursor:pointer;position:relative;padding:calc(1.6*var(--u)) calc(4.5*var(--u)) calc(1.9*var(--u)) calc(9.6*var(--u));font:700 max(16px,calc(8.3*var(--u)))/1.15 "Alegreya Sans",system-ui,sans-serif;color:#cfc6a4;text-shadow:0 1px 0 #060a0f,0 0 10px #060a0f}
+#titulo nav button[hidden]{display:none}#titulo nav small{display:block;font-weight:400;font-size:max(12px,calc(4.6*var(--u)));color:#9fae9c}
+#titulo nav button.sel{color:#f2c94c}#titulo nav button.sel::before{content:"";position:absolute;left:calc(2.6*var(--u));top:calc(3.7*var(--u));width:calc(3.8*var(--u));height:calc(3.8*var(--u));background:#f2c94c;box-shadow:0 0 calc(3.8*var(--u)) #f2c94c}
+#titulo nav button:focus-visible{outline:none}.toque #titulo .dica{display:none} /* o quadradinho aceso já mostra onde está */
+#titulo .dica{position:absolute;right:calc(100% - var(--x) - 314*var(--u));top:calc(var(--y) + 170*var(--u));margin:0;font-size:max(12px,calc(4.3*var(--u)));color:#8c978a}
+.painel{position:absolute;inset:0;display:grid;place-items:center;background:#060a0fd9}.painel[hidden]{display:none}
+.caixa{width:min(92%,640px);max-height:92%;overflow:auto;background:#0e1a20;border:2px solid #335054;padding:20px 26px}
+.caixa h2{margin:0 0 .5em;font:400 34px/1 "Jersey 15",system-ui,sans-serif}.caixa p{margin:0 0 .8em}
+.creditos{text-align:center}.creditos p{color:#cfc6a4}
+.botoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}.creditos .botoes{justify-content:center}
+.botoes button{font:700 17px "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid #335054;background:#12303a;color:#efe4bf;cursor:pointer}
+.botoes .perigo{background:#7c321d;border-color:#b34f26}.botoes .sim{background:#f2c94c;border-color:#f2c94c;color:#1a1410}
+#opcoes{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#060a0fd9}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;min-height:44px}
+.linha input[type=range]{width:100%;accent-color:#f2c94c}.linha input[type=checkbox]{width:22px;height:22px;accent-color:#f2c94c;justify-self:start}
+body:not(.toque) .so-toque,.toque #teclas{display:none}
+#teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 16px;margin-top:10px;color:#b9c2ac;font-size:15px}
+#menu{display:none}.com-menu #menu{display:grid;gap:8px;max-width:760px;margin-top:6px}#menu>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#menu button{font:700 16px "Alegreya Sans",system-ui,sans-serif;min-height:40px;padding:0 14px;background:#12303a;color:#efe4bf;border:2px solid #335054;cursor:pointer}#menu [aria-current=true]{border-color:#f2c94c}
+#menu #fases{padding:0}#menu #fases[hidden]{display:flex}
+body.grande #msg{font-size:21px}body.grande #historia p{font-size:max(21px,calc(10.5*var(--u)))}body.grande #apresenta{font-size:calc(7.6*var(--u))}body.grande #placar p{font-size:24px}body.grande.toque #msg{font-size:18px}
 </style></head><body>
 <div id="palco"><div id="jogo"></div><div id="apresenta" role="status" hidden><strong></strong><p></p><span><kbd>J</kbd> lutar</span></div><div id="lugar" aria-hidden="true" hidden></div><div id="historia" role="status" hidden><strong class="some">Maré de Cinza</strong><p class="some"></p><button type="button">Pular introdução</button></div><div id="placar" role="status" hidden><strong></strong><p></p><button type="button"> <kbd>Enter</kbd></button>
-<div id="menu"><div><button type="button" id="menu-recomeca">Recomeçar a fase</button><button type="button" id="menu-musica" aria-pressed="true">Música</button><button type="button" id="menu-som" aria-pressed="true">Som</button></div></div></div></div>
+<div id="menu"><div><button type="button" id="menu-recomeca">Recomeçar a fase</button><button type="button" id="menu-opcoes">Opções</button><button type="button" id="menu-titulo">Voltar ao título</button></div></div></div>
+<div id="titulo" hidden><p class="nome">Maré de Cinza</p><p class="lema">O farol apagou. O mar subiu. Alguma coisa acordou no fundo.</p>
+<nav aria-label="Menu principal"><button type="button" data-o="continuar">Continuar<small class="onde"></small></button><button type="button" data-o="novo">Novo jogo</button><button type="button" data-o="opcoes">Opções</button><button type="button" data-o="creditos">Créditos</button></nav>
+<p class="dica"><kbd>setas</kbd> escolher &nbsp; <kbd>Enter</kbd> entrar</p>
+<div class="painel" data-id="novo" hidden><div class="caixa" role="dialog" aria-label="Começar de novo"><h2>Começar de novo?</h2><p>O jogo salvo será apagado: <span class="onde"></span>.</p><p>As peças da bolsa, os lugares abertos e o diário voltam ao começo.</p><div class="botoes"><button type="button" data-painel="volta">Voltar</button><button type="button" class="perigo" data-painel="apaga">Apagar e começar</button></div></div></div>
+<div class="painel" data-id="creditos" hidden><div class="caixa creditos" role="dialog" aria-label="Créditos"><h2>Maré de Cinza</h2><p>Jogo, arte em pixel e música: feitos à mão, em código.</p><p>O que dorme no fundo veio dos contos de H. P. Lovecraft, que já são de todos.</p><div class="botoes"><button type="button" class="sim" data-painel="volta">Voltar</button></div></div></div>
+</div></div>
+<div id="opcoes" role="dialog" aria-label="Opções" hidden><div class="caixa"><h2>Opções</h2>
+<label class="linha">Música <input type="range" id="op-musica" min="0" max="10"></label>
+<label class="linha">Efeitos <input type="range" id="op-efeitos" min="0" max="10"></label>
+<label class="linha">Tremor da tela <input type="checkbox" id="op-tremor"></label>
+<label class="linha">Textos maiores <input type="checkbox" id="op-texto"></label>
+<label class="linha so-toque">Vibrar no golpe <input type="checkbox" id="op-vibra"></label>
+<div id="teclas"><span><kbd>WASD</kbd> andar</span><span><kbd>Shift</kbd> passo leve</span><span><kbd>J</kbd> atacar</span><span><kbd>Espaço</kbd> esquivar</span><span><kbd>K</kbd> transformar</span><span><kbd>Q</kbd> trocar arma</span><span><kbd>E</kbd> abrir, acender, ler</span><span><kbd>F</kbd> querosene</span><span><kbd>G</kbd> usar item</span><span><kbd>T</kbd> trocar item</span><span><kbd>I</kbd> bolsa</span><span><kbd>C</kbd> casaco</span><span><kbd>R</kbd> recomeçar</span><span><kbd>P</kbd> pausar</span><span><kbd>N</kbd> música</span><span><kbd>M</kbd> som</span></div>
+<div class="botoes"><button type="button" class="sim">Pronto</button></div></div></div>
 <div id="bolsa" role="dialog" aria-label="Bolsa" hidden></div>
 <div id="controles" hidden><div id="polegar"><i>Encoste o polegar aqui e arraste</i></div><div id="anel"><div id="pino"></div></div></div>
 <div id="porteiro" hidden><div class="aparelho"></div><strong>Maré de Cinza</strong><p class="vire">Vire o celular para jogar.</p><button type="button">Jogar em tela cheia</button><p id="dica-iphone">No iPhone, para tela cheia de verdade: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.</p></div>
 <div id="msg" role="status"></div>
-<div id="fases"><button type="button" id="ver-intro">Ver a introdução</button><span id="cont"></span></div>
-<div id="teclas"><span><kbd>WASD</kbd> andar</span><span><kbd>Shift</kbd> passo leve</span><span><kbd>J</kbd> atacar</span><span><kbd>Espaço</kbd> esquivar</span><span><kbd>K</kbd> transformar</span><span><kbd>Q</kbd> trocar arma</span><span><kbd>E</kbd> abrir, acender, ler</span><span><kbd>F</kbd> querosene</span><span><kbd>G</kbd> usar item</span><span><kbd>T</kbd> trocar item</span><span><kbd>I</kbd> bolsa</span><span><kbd>C</kbd> casaco</span><span><kbd>R</kbd> recomeçar</span><span><kbd>P</kbd> pausar</span><span><kbd>N</kbd> música</span><span><kbd>M</kbd> som</span></div>
+<div id="fases" hidden><button type="button" id="ver-intro">Ver a introdução</button><span id="cont"></span></div>
 <script type="module" src="/src/main.ts"></script></body></html>

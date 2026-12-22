@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: tela de título</title>
+<meta name="claude:search" content="Mock da nova tela de título de um jogo de ação gótico em pixel art: um farol gira sobre o mar à noite, com a cidade afogada ao fundo, e um menu com Continuar, Novo jogo, Opções e Créditos. Mostra também a versão no celular e o novo menu de pausa no computador.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 30px/1.1 "Jersey 15",system-ui,sans-serif;margin:44px 0 6px;color:#f2c94c}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}
+.opcoes{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px;color:#cfc6a4}.opcoes label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tela{position:relative;container-type:inline-size;background:#000;overflow:hidden}
+.tela canvas{display:block;width:100%;image-rendering:pixelated}
+.cel{max-width:860px;border:10px solid #111;border-radius:26px}
+/* tudo dentro da tela cresce com ela: 1cqw = 1% da largura */
+.nome{position:absolute;left:5.5cqw;top:6cqw;margin:0;font:400 9.4cqw/.9 "Jersey 15",system-ui,sans-serif;color:#efe4bf;text-shadow:0 .4cqw 0 #060a0f,0 0 3cqw #060a0f}
+.lema{position:absolute;left:5.8cqw;top:16.4cqw;margin:0;font-size:max(13px,1.7cqw);color:#b9c2ac;text-shadow:0 1px 0 #060a0f,0 0 8px #060a0f}
+.menu{position:absolute;left:5cqw;top:23cqw;display:flex;flex-direction:column;gap:.5cqw}
+.menu button{all:unset;cursor:pointer;display:block;padding:.5cqw 1.4cqw .6cqw 3cqw;position:relative;font:700 max(15px,2.6cqw)/1.15 "Alegreya Sans",system-ui,sans-serif;color:#cfc6a4;text-shadow:0 1px 0 #060a0f,0 0 10px #060a0f}
+.menu button[hidden]{display:none}
+.menu button small{display:block;font-weight:400;font-size:max(12px,1.45cqw);color:#9fae9c}
+.menu button.sel{color:#f2c94c}
+.menu button.sel::before{content:"";position:absolute;left:.8cqw;top:1.15cqw;width:1.2cqw;height:1.2cqw;background:#f2c94c;box-shadow:0 0 1.2cqw #f2c94c}
+.menu button:focus-visible{outline:2px solid #f2c94c;outline-offset:2px}
+.dica{position:absolute;right:2cqw;bottom:1.4cqw;margin:0;font-size:max(12px,1.35cqw);color:#8c978a}
+.cel .menu{left:9cqw;top:22cqw}.cel .menu button{font-size:max(16px,2.9cqw);padding-block:1cqw}.cel .nome{left:9.5cqw}.cel .lema{left:9.8cqw}
+.painel{position:absolute;inset:0;display:grid;place-items:center;background:#060a0fd9}.painel[hidden]{display:none}
+.caixa{width:min(92%,62cqw);background:#0e1a20;border:2px solid #335054;padding:2.4cqw 3cqw;max-height:92%;overflow:auto}
+.caixa h3{margin:0 0 .6em;font:400 max(22px,3.4cqw)/1 "Jersey 15",system-ui,sans-serif}
+.caixa p{margin:0 0 .8em;font-size:max(14px,1.8cqw)}
+.botoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.botoes button,.lugares button{font:700 max(14px,1.8cqw) "Alegreya Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid #335054;background:#12303a;color:#efe4bf;cursor:pointer}
+.botoes .perigo{background:#7c321d;border-color:#b34f26}.botoes .sim{background:#f2c94c;border-color:#f2c94c;color:#1a1410}
+.linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;min-height:44px;font-size:max(14px,1.8cqw)}
+.linha input[type=range]{width:100%;accent-color:#f2c94c}.linha input[type=checkbox]{width:22px;height:22px;accent-color:#f2c94c;justify-self:start}
+.teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin-top:8px;font-size:max(13px,1.6cqw);color:#b9c2ac}
+kbd{font:700 13px system-ui;background:#1d343c;color:#efe4bf;padding:1px 7px;margin-right:6px}
+.creditos{text-align:center}.creditos p{color:#cfc6a4}
+.pausa{max-width:960px}
+.pausa .painel{background:#060a0fb8}
+.lugares{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0 14px}
+.lugares button[disabled]{opacity:.4;cursor:default}.lugares button.aqui{border-color:#f2c94c}
+.nota{font-size:14px;color:#8c978a;margin-top:8px}
+</style></head><body><main>
+<h1>Tela de título</h1>
+<p class="sub">Fase 1 do plano. O jogo passa a abrir numa tela própria: o farol gira no penhasco e o facho corta o céu sobre a cidade afogada. Quando ele vira de frente para você, a tela clareia. Use o mouse, ou as setas e Enter, e clique nas opções para ver cada painel.</p>
+<div class="opcoes" role="radiogroup" aria-label="Situação do jogador">
+ <label><input type="radio" name="salvo" id="salvo-sim" value="sim" checked> Já tem jogo salvo</label>
+ <label><input type="radio" name="salvo" id="salvo-nao" value="nao"> Primeira vez</label>
+</div>
+
+<section class="tela" id="pc" tabindex="-1">
+ <canvas class="titulo" data-m="0" aria-label="O farol gira no penhasco à noite, sobre o mar e a cidade afogada"></canvas>
+ <p class="nome">Maré de Cinza</p>
+ <p class="lema">O farol apagou. O mar subiu. Alguma coisa acordou no fundo.</p>
+ <nav class="menu" aria-label="Menu principal">
+  <button class="continuar" type="button">Continuar<small class="onde"></small></button>
+  <button type="button" data-abre="novo">Novo jogo</button>
+  <button type="button" data-abre="opcoes">Opções</button>
+  <button type="button" data-abre="creditos">Créditos</button>
+ </nav>
+ <p class="dica"><kbd>setas</kbd>escolher &nbsp; <kbd>Enter</kbd>entrar</p>
+ <div class="painel" data-id="novo" hidden><div class="caixa">
+  <h3>Começar de novo?</h3>
+  <p>O jogo salvo será apagado: <span class="onde"></span>.</p>
+  <p>As peças da bolsa, os lugares abertos e o diário voltam ao começo.</p>
+  <div class="botoes"><button type="button" data-volta>Voltar</button><button type="button" class="perigo" data-volta>Apagar e começar</button></div>
+ </div></div>
+ <div class="painel" data-id="opcoes" hidden><div class="caixa">
+  <h3>Opções</h3>
+  <label class="linha">Música <input type="range" id="op-musica" min="0" max="10" value="7"></label>
+  <label class="linha">Efeitos <input type="range" id="op-efeitos" min="0" max="10" value="8"></label>
+  <label class="linha">Tremor da tela <input type="checkbox" id="op-tremor" checked></label>
+  <label class="linha">Textos maiores <input type="checkbox" id="op-texto"></label>
+  <div class="teclas"><span><kbd>WASD</kbd>andar</span><span><kbd>Shift</kbd>passo leve</span><span><kbd>J</kbd>atacar</span><span><kbd>Espaço</kbd>esquivar</span><span><kbd>K</kbd>transformar</span><span><kbd>Q</kbd>trocar arma</span><span><kbd>E</kbd>abrir, ler</span><span><kbd>F</kbd>querosene</span><span><kbd>I</kbd>bolsa</span><span><kbd>P</kbd>pausar</span></div>
+  <div class="botoes" style="margin-top:14px"><button type="button" class="sim" data-volta>Pronto</button></div>
+ </div></div>
+ <div class="painel" data-id="creditos" hidden><div class="caixa creditos">
+  <h3>Maré de Cinza</h3>
+  <p>Jogo, arte em pixel e música: feitos à mão, em código.</p>
+  <p>O que dorme no fundo veio dos contos de H. P. Lovecraft, que já são de todos.</p>
+  <div class="botoes" style="justify-content:center"><button type="button" class="sim" data-volta>Voltar</button></div>
+ </div></div>
+</section>
+<p class="nota">No computador, a página fica só com o jogo: a lista de teclas e os botões de lugares saem de baixo da tela e vão para Opções e para a pausa.</p>
+
+<h2>No celular, deitado</h2>
+<p class="sub">Mesma tela, ocupando a largura toda, com botões maiores para o polegar. Continuar fica em cima, porque é o que se usa quase sempre.</p>
+<section class="tela cel" tabindex="-1">
+ <canvas class="titulo" data-m="35" aria-label="A tela de título no celular deitado"></canvas>
+ <p class="nome">Maré de Cinza</p>
+ <p class="lema">O farol apagou. O mar subiu. Alguma coisa acordou no fundo.</p>
+ <nav class="menu" aria-label="Menu principal no celular">
+  <button class="continuar" type="button">Continuar<small class="onde"></small></button>
+  <button type="button" data-abre="novo">Novo jogo</button>
+  <button type="button" data-abre="opcoes">Opções</button>
+ </nav>
+ <div class="painel" data-id="novo" hidden><div class="caixa">
+  <h3>Começar de novo?</h3><p>O jogo salvo será apagado: <span class="onde"></span>.</p>
+  <div class="botoes"><button type="button" data-volta>Voltar</button><button type="button" class="perigo" data-volta>Apagar e começar</button></div>
+ </div></div>
+ <div class="painel" data-id="opcoes" hidden><div class="caixa">
+  <h3>Opções</h3>
+  <label class="linha">Música <input type="range" id="op-musica-cel" min="0" max="10" value="7"></label>
+  <label class="linha">Efeitos <input type="range" id="op-efeitos-cel" min="0" max="10" value="8"></label>
+  <label class="linha">Vibrar no golpe <input type="checkbox" id="op-vibra" checked></label>
+  <div class="botoes"><button type="button" class="sim" data-volta>Pronto</button></div>
+ </div></div>
+</section>
+
+<h2>Pausa no computador</h2>
+<p class="sub">P ou Esc abre a pausa. Os lugares já abertos ficam aqui, junto de Opções e Voltar ao título.</p>
+<section class="tela pausa">
+ <canvas id="pausa" aria-label="A rua do porto, com o jogo pausado"></canvas>
+ <div class="painel"><div class="caixa">
+  <h3>Pausa</h3>
+  <p>Lugares abertos</p>
+  <div class="lugares">
+   <button type="button" class="aqui">Rua do porto</button><button type="button">A Sineira</button><button type="button">Doca seca</button>
+   <button type="button" disabled>O Naufragador</button><button type="button" disabled>Aqueduto</button><button type="button" disabled>Estrada do sal</button>
+  </div>
+  <div class="botoes"><button type="button">Opções</button><button type="button">Voltar ao título</button><button type="button" class="sim">Continuar</button></div>
+ </div></div>
+</section>
+<p class="nota">Lugares, salvamento e textos acima são de exemplo.</p>
+</main>
+<script src="titulo.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

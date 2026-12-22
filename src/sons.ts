@@ -57,32 +57,40 @@ const NOTAS: Record<Som | Extra, Nota[]> = {
 /** Golpe de cada arma: quem chama passa a arma junto com 'corte'. */
 const GOLPE: Record<string, Extra> = { arpao: 'golpeArpao', gancho: 'golpeGancho', remo: 'golpeRemo', ancora: 'golpeAncora', croque: 'golpeCroque', matraca: 'golpeMatraca' };
 
-let ctx: AudioContext | null = null, ruido: AudioBuffer, geral: GainNode, musica: GainNode, eco: GainNode, mudo = false, semMusica = false;
+let ctx: AudioContext | null = null, ruido: AudioBuffer, geral: GainNode, musica: GainNode, efeitos: GainNode, eco: GainNode, ecoMusica: GainNode, mudo = false, semMusica = false;
+let volMusica = 0.7, volEfeitos = 0.8; // das opções, de 0 a 1
 
 /** O navegador só libera áudio depois de uma tecla ou clique. */
 export function liga() {
   if (ctx) { if (ctx.state !== 'running') void ctx.resume(); return; }
   ctx = new AudioContext(); geral = ctx.createGain(); geral.gain.value = mudo ? 0 : 0.7; geral.connect(ctx.destination);
-  musica = ctx.createGain(); musica.gain.value = semMusica ? 0 : 1; musica.connect(geral);
+  musica = ctx.createGain(); musica.connect(geral); efeitos = ctx.createGain(); efeitos.connect(geral);
   // eco de pedra: cada efeito ganha uma cauda de sala grande, feita de ruído que se apaga
   const sala = ctx.createConvolver(), ir = ctx.createBuffer(2, ctx.sampleRate * 2.4, ctx.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; }
-  sala.buffer = ir; eco = ctx.createGain(); eco.gain.value = 0.28; eco.connect(sala).connect(geral);
+  sala.buffer = ir; sala.connect(geral);
+  eco = ctx.createGain(); ecoMusica = ctx.createGain(); eco.connect(sala); ecoMusica.connect(sala); poeVolumes(); // a sala é uma só; cada lado manda o seu eco
   ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const chuva = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
   chuva.buffer = ruido; chuva.loop = true; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0.035;
-  chuva.connect(f).connect(g).connect(geral); chuva.start();
+  chuva.connect(f).connect(g).connect(efeitos); chuva.start();
 }
 /** Cala tudo quando o jogo sai da tela, no celular. */
 export function dorme(sim: boolean) { if (ctx) void (sim ? ctx.suspend() : ctx.resume()); }
 export function alternaSom() { mudo = !mudo; if (ctx) geral.gain.value = mudo ? 0 : 0.7; }
 
-export function alternaMusica() { semMusica = !semMusica; if (ctx) musica.gain.value = semMusica ? 0 : 1; }
+export function alternaMusica() { semMusica = !semMusica; poeVolumes(); }
+/** Volumes das opções (0 a 1). 0.7 e 0.8 são o padrão, que soa como antes das opções existirem. */
+export function volumes(m: number, e: number) { volMusica = m; volEfeitos = e; poeVolumes(); }
+function poeVolumes() {
+  if (!ctx) return; const m = semMusica ? 0 : volMusica / 0.7, e = volEfeitos / 0.8;
+  musica.gain.value = m; efeitos.gain.value = e; ecoMusica.gain.value = 0.28 * m; eco.gain.value = 0.28 * e;
+}
 
 // Música: uma faixa composta por lugar (musica.ts). tensao: 0 calma, 1 tensa, 2 desespero, -1 só o fundo.
 let banda: Musica | null = null;
-export function trilha(fase: number, tensao: number | boolean) { if (!ctx) return; banda ??= new Musica(ctx, musica, eco, ruido); banda.toca(fase, typeof tensao === 'boolean' ? Number(tensao) : tensao); }
+export function trilha(fase: number, tensao: number | boolean) { if (!ctx) return; banda ??= new Musica(ctx, musica, ecoMusica, ruido); banda.toca(fase, typeof tensao === 'boolean' ? Number(tensao) : tensao); }
 export function calaTrilha() { banda?.cala(); }
 
 /** Toca um efeito. x: onde ele acontece na tela (0 a 320), para vir do lado certo; arma: qual golpe soa em 'corte'. */
@@ -90,7 +98,7 @@ export function toca(som: Som | Extra, x = 160, arma?: string) {
   if (!ctx) return;
   if (som === 'corte' && arma && GOLPE[arma]) som = GOLPE[arma];
   const t = ctx.currentTime, varia = 1 + (Math.random() - 0.5) * 0.08, lado = ctx.createStereoPanner();
-  lado.pan.value = Math.max(-0.8, Math.min(0.8, (x - 160) / 200)); lado.connect(geral); lado.connect(eco);
+  lado.pan.value = Math.max(-0.8, Math.min(0.8, (x - 160) / 200)); lado.connect(efeitos); lado.connect(eco);
   for (const [tipo, a0, b0, dur, vol, atraso = 0, ataque = 0] of NOTAS[som]) {
     const w = t + atraso, a = a0 * varia, b = b0 * varia, g = ctx.createGain();
     g.gain.setValueAtTime(ataque ? 0.0001 : vol, w); if (ataque) g.gain.linearRampToValueAtTime(vol, w + ataque); g.gain.exponentialRampToValueAtTime(0.001, w + dur); g.connect(lado);
