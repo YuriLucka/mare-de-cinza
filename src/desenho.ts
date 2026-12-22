@@ -33,6 +33,19 @@ import { FAROLEIRO, REDEIRO, MOREIA, SINEIRA, NAUFRAGADOR, AGUADEIRO, VIUVA, CTH
 const fundo: any = rua(), estreito: any = new Buf(320, 180);
 // a tela larga do celular: bairros desenham direto nela; arenas desenham em 320 e são coladas no meio
 let largo: any = new Buf(320, 180), b: any = estreito;
+/** A cena do chefe antes dos bonecos: as margens da tela larga espelham só ela, sem refletir ninguém. */
+const semGente: any = new Buf(320, 180);
+/** Preenche as margens com o fundo espelhado a partir das bordas, escurecendo para fora. */
+function margens(L: any, s: any, m: number) {
+  const W = L.w;
+  for (let y = 0; y < 180; y++) {
+    const r = y * W, o = y * 320;
+    for (let k = 0; k < m; k++) {
+      const q = (k + 1) / m * 1.6, e = r + m - 1 - k, d = r + W - m + k, a = o + k, z = o + 319 - k;
+      L.m[e] = s.m[a]; L.b[e] = s.b[a] - q; L.m[d] = s.m[z]; L.b[d] = s.b[z] - q;
+    }
+  }
+}
 /** chao: onde o pedaço para e fica (os restos); sem chao, a faísca some no ar. */
 let faiscas: { x: number; y: number; vx: number; vy: number; t: number; m: string; chao?: number; b?: number; g?: number }[] = [];
 /** Manchas no chão onde alguém caiu: somem devagar. */
@@ -162,6 +175,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   if (esq && !emEsquiva) solta(9, 46); emEsquiva = esq;
   if (f.andando && (entrePo -= dt) <= 0) { entrePo = 0.24; solta(2, 18); }
   cinema.extra?.(b, coisas, luzes);
+  if (!bairro && MG) semGente.copy(b);
   coisas.sort((p, q) => p[0] - q[0]).forEach(c => c[1]());
 
   manchas = manchas.filter(m => { m.t += dt; const k = Math.min(1, m.t * 4), some = Math.max(0, (m.t - 3) / 2); for (let y = -3; y <= 3; y++) for (let x = -m.r; x <= m.r; x++) { if ((x / m.r) ** 2 + (y / 3) ** 2 > k || H(x + 40, y + 9, Math.floor(m.x)) < some) continue; b.p(m.x + x, m.y + y, m.m, -0.4); } return m.t < 5; });
@@ -190,7 +204,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   if (pv?.congelado) { const r = rosto(w); if (r) luzes.push([r[0] + MG - cam, r[1] + 30, 70, 0.45], [r[0] + MG - cam, r[1] + 4, 34, 0.25]); } // no grito, uma luz de baixo acende o rosto
   b.ox = bairro ? MG : 0; for (const l of luzes) l[0] += MG - cam;
   if (bairro) frenteDoBairro(b, bairro, t);
-  else { largo.cola(b, MG); largo.estende(MG); }
+  else { largo.cola(b, MG); if (MG) margens(largo, semGente, MG); }
   paint(g, largo, (0.1 + vida * 0.12 * brilho) * escuro, luzes, feixe && MG ? { ...feixe, x: (feixe as { x: number }).x + MG } : feixe);
   const s = opcoes.tremor ? Math.round(w.tremor) : 0; // há quem enjoe: as opções desligam o tremor
   if (s) g.drawImage(g.canvas, Math.round((H(t * 60, 1) - 0.5) * s), Math.round((H(t * 60, 2) - 0.5) * s));
