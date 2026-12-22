@@ -2,7 +2,9 @@
 import { H } from './arte/pixel.js';
 import { vista } from './vista';
 import { docaSeca, aqueduto, estradaDoSal, fundoDoMar, rombo, comporta, veu, limiar } from './arte/bairros.js';
-import { bicho, submerso, marca } from './arte/bichos.js';
+import { bicho as bicho1, submerso, marca } from './arte/bichos.js';
+import { bicho2, miniChefe, morteMini } from './arte/bichos2.js';
+const bicho: Record<string, (b: any, t: number, e: string, k: number) => void> = { ...bicho1, ...bicho2, ...miniChefe };
 import { ITENS, esconderijo, fresta, trava } from './arte/itens.js';
 import { farolete } from './arte/figuras.js';
 import { poeMarco } from './arte/passagens.js';
@@ -11,7 +13,7 @@ import { graos } from './desenhoSalina';
 import { brilhoDoPremio } from './desenhoAchado';
 import { vidaDoBairro } from './desenhoVida';
 import { poeira, rain } from './arte/hud.js';
-import { BICHOS, MARCAS, type NomeBairro } from './jogo/bairros';
+import { MORTE_MINI, ehMini, BICHOS, MARCAS, type Mini, type NomeBairro } from './jogo/bairros';
 import { RuaDoPorto } from './jogo/rua';
 import type { Bairro } from './jogo/bairro';
 
@@ -55,15 +57,21 @@ export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[
   if (w.chamariz) { const c = w.chamariz, s = Math.round(Math.sin(t * 30)); luzes.push([c.x, c.y - 8, 40, 0.5]); coisas.push([c.y, () => { b.spr(c.x + s, c.y - 8, ITENS.sino); for (let a = 0; a < 6.28; a += 0.1) { const r = (t * 60) % 44; b.p(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * 0.5, 'bone', 1); } }]); }
   for (const m of w.marcas) if (perto(m.x)) coisas.push([m.caiu ? m.y : 2, () => { const l = marca(b, m, MARCAS[m.tipo], t); if (l) luzes.push(l); }]);
   for (const q of w.bichos) {
-    if (!perto(q.x)) continue; const morto = q.estado === 'morto'; if (morto && q.t > 1.1) continue;
+    if (!perto(q.x)) continue; const morto = q.estado === 'morto', mini = ehMini(q.tipo);
+    if (mini && morto) { // a morte própria de cada mini-chefe; a peça que fica vira prêmio no chão
+      if (q.t >= MORTE_MINI) continue; const k = q.t / MORTE_MINI, m = q.tipo as Mini;
+      coisas.push([q.y, () => { b.shade(q.x, q.y + 1, 18, 3, -1); b.spr(q.x, q.y, (z: any) => morteMini[m](z, t, k), { flip: q.lado === 1 }); }]); continue;
+    }
+    if (morto && q.t > 1.1) continue;
     if (q.tipo === 'afogado' && q.estado === 'parado') { coisas.push([3, () => submerso(b, q.x, q.y, t + q.volteio)]); luzes.push([q.x, q.y, 22, 0.16]); continue; }
     const k = q.estado === 'prepara' ? Math.min(1, q.t / BICHOS[q.tipo].prepara) : 0, s = q.estado === 'atordoado' ? Math.round(Math.sin(t * 40)) : 0, sobe = q.tipo === 'afogado' && q.estado === 'prepara' ? 0.4 + k * 0.6 : 1;
     coisas.push([q.estado === 'presa' ? q.y + 3 : q.y, () => {
-      const r = { caranguejo: 22, sanguessuga: 9, ave: 10 }[q.tipo as string] ?? 13; b.shade(q.x, q.y + 1, r, 3, q.alto > 12 ? -0.7 : -1.3);
+      const r = mini ? 18 : { caranguejo: 22, sanguessuga: 9, ave: 10, enguia: 9, abissal: 15 }[q.tipo as string] ?? 13; b.shade(q.x, q.y + 1, r, 3, q.alto > 12 ? -0.7 : -1.3);
       b.spr(q.x + s, q.y - (q.estado === 'presa' ? 16 : q.alto), (z: any) => bicho[q.tipo](z, t + q.volteio, morto ? 'atordoado' : q.estado, k), { flip: q.lado === 1, claro: q.flash > 0 ? 3 : q.queima && q.queima > 0 ? 0.6 : 0, sy: morto ? Math.max(0.15, 1 - q.t) : sobe, falha: morto ? q.t * 0.85 : 0 });
       if (q.queima && q.queima > 0) for (let i = 0; i < 5; i++) b.p(q.x + (H(i, t * 12 | 0) - 0.5) * 18, q.y - 8 - H(i, t * 14 | 0, 2) * 22, i % 2 ? 'fire' : 'ember');
     }]);
-    if (k > 0.55) luzes.push([q.x + q.lado * 12, q.y - 20 - q.alto, 28, 0.45]); else if (!morto) luzes.push([q.x, q.y - 16 - q.alto, q.tipo === 'lampadeiro' ? 46 : 28, q.tipo === 'lampadeiro' ? 0.4 : 0.14]);
+    if (k > 0.55) luzes.push([q.x + q.lado * 12, q.y - 20 - q.alto, 28, 0.45]); else if (q.tipo === 'abissal' && !morto) luzes.push([q.x + q.lado * 15, q.y - 36, 34, 0.5]); // a isca
+    else if (!morto) luzes.push([q.x, q.y - 16 - q.alto, q.tipo === 'lampadeiro' ? 46 : 28, q.tipo === 'lampadeiro' ? 0.4 : 0.14]);
   }
   vidaDoBairro(w, b, coisas, luzes, t); // aves, ratos, fumaça, sombras nas janelas, o ar do faroleiro
   return clima;

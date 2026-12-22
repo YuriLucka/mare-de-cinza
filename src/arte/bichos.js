@@ -71,7 +71,12 @@ export function submerso(b, x, y, t) { for (let a = 0; a < 6.28; a += .12) for (
 
 /** Marca no chão: anel que se fecha antes de cair, depois o estouro. */
 export function marca(b, m, M, t) {
-  const k = Math.min(1, m.t / M.cai), cor = m.tipo === 'fogo' ? 'fire' : m.tipo === 'sal' ? 'sal' : 'eye', pos = (m.t - M.cai) / .4;
+  const k = Math.min(1, m.t / M.cai), cor = m.tipo === 'fogo' ? 'fire' : m.tipo === 'sal' ? 'sal' : m.tipo === 'piche' ? 'ember' : 'eye', pos = (m.t - M.cai) / .4;
+  if (m.tipo === 'piche') { // o piche voa em arco e espalha uma poça que fumega
+    if (!m.caiu) { const x = m.de.x + (m.x - m.de.x) * k, y = m.de.y + (m.y - m.de.y) * k - Math.sin(k * Math.PI) * 34; b.ell(x, y, 3, 2.4, 'oil', .4); b.p(x, y - 1, 'hot'); for (let a = 0; a < 6.28; a += .1) if ((a * 9 + t * 8) % 3 < 2) b.p(m.x + Math.cos(a) * M.raio, m.y + Math.sin(a) * M.raio * .55, 'ember', 1.3); return [x, y, 22, .3]; }
+    const u = Math.min(1, pos); b.ell(m.x, m.y, M.raio * (.4 + u * .6), M.raio * .4, 'oil', -.6); for (let i = 0; i < 5; i++) { const v = (t * .8 + i / 5) % 1; b.p(m.x - 8 + i * 4, m.y - v * 10, 'stone', 2.6 - v * 2); } b.p(m.x, m.y - 1, 'hot');
+    return [m.x, m.y, 20, .25 * (1 - pos)];
+  }
   if (!m.caiu) {
     for (const r of [M.raio, M.raio * k]) for (let a = 0; a < 6.28; a += .07) if (r < M.raio || (a * 9 + t * 8) % 3 < 2) b.p(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r * .55, cor, 1.3);
     if (m.tipo === 'fogo') { const x = m.de.x + (m.x - m.de.x) * k, y = m.de.y + (m.y - m.de.y) * k - Math.sin(k * Math.PI) * 44; b.ell(x, y, 3, 3, 'ember'); b.ell(x, y, 1.6, 1.6, 'hot'); for (let i = 1; i < 5; i++) b.p(x - (m.x - m.de.x) * .025 * i, y - i * 2 * (k < .5 ? -1 : 1), 'fire'); return [x, y, 34, .5]; }

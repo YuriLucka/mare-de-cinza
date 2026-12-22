@@ -17,7 +17,7 @@ describe('bairros', () => {
       for (const [tipo, x, y] of D.bichos) { expect(donos.get(tipo) ?? id).toBe(id); donos.set(tipo, id); expect(x > D.sala.x0 && x < D.sala.x1 && y > D.sala.y0 && y < D.sala.y1).toBe(true); }
       expect(D.bichos.some(([, x]) => x > D.adro)).toBe(true); expect(D.bichos.every(([, x]) => x > 200)).toBe(true);
     }
-    expect(donos.size).toBe(Object.keys(BICHOS).length); expect(new Set(ORDEM).size).toBe(10);
+    expect(donos.size + new Set(BAIRROS.rua.bichos.map(([t]) => t)).size).toBe(Object.keys(BICHOS).length); expect(new Set(ORDEM).size).toBe(10);
   });
   it('atrair a guarda para longe não abre a porta', () => {
     const m = new Bairro('doca'); for (const q of m.bichos) if (q.guarda) q.x = 300;

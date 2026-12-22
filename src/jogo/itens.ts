@@ -1,7 +1,7 @@
 // Tudo o que se carrega: equipamento, consumíveis, materiais e o que a oficina melhora.
 import type { Arma } from './regras';
 import { PREPARO as P } from './regras';
-import type { Amuleto } from './amuletos';
+import { EFEITO, type Amuleto } from './amuletos';
 
 export type Lanterna = 'latao' | 'lente' | 'cega';
 export type Oleo = 'peixe' | 'salgado' | 'ambar';
@@ -13,7 +13,7 @@ export type Material = 'ferro' | 'craca' | 'caco' | 'corda';
 export type Espaco = 'arma' | 'lanterna' | 'oleo' | 'chapeu' | 'casaco' | 'botas';
 export type Peca = Arma | Lanterna | Oleo | Chapeu | Casaco | Botas;
 /** O que se acha nos esconderijos: uma peça ou um amuleto, uma única vez. */
-export type Item = Peca | Extract<Amuleto, 'dente' | 'no' | 'mudo' | 'vidro'>;
+export type Item = Peca | Extract<Amuleto, 'dente' | 'no' | 'mudo' | 'vidro' | 'cutelo' | 'apito' | 'lencol' | 'mo' | 'ramo'>;
 
 interface Texto { nome: string; efeito: string; nota: string }
 export const PECAS: Record<Peca, Texto & { espaco: Espaco }> = {
@@ -93,7 +93,7 @@ export function leMochila(d: unknown): Mochila {
   const m = novaMochila(), q = d as Partial<Mochila> | null; if (!q || typeof q !== 'object') return m;
   const num = <K extends string>(para: Record<K, number>, de?: Partial<Record<K, number>>, max = 99) => { for (const k of Object.keys(para) as K[]) { const v = de?.[k]; if (Number.isInteger(v) && v! >= 0) para[k] = Math.min(max, v!); } };
   const listas = (v: unknown) => Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : [];
-  m.tem = listas(q.tem).filter(i => Object.hasOwn(PECAS, i) || ['dente', 'no', 'mudo', 'vidro'].includes(i)) as Item[];
+  m.tem = listas(q.tem).filter(i => Object.hasOwn(PECAS, i) || ['dente', 'no', 'mudo', 'vidro', 'cutelo', 'apito', 'lencol', 'mo', 'ramo'].includes(i)) as Item[];
   num(m.cinto, q.cinto); num(m.mat, q.mat); num(m.nivel, q.nivel, NIVEL_MAX);
   const peca = (v: unknown, e: Espaco) => typeof v === 'string' && Object.hasOwn(PECAS, v) && PECAS[v as Peca].espaco === e && poe(m, v as Peca);
   for (const e of ['lanterna', 'oleo', 'chapeu', 'casaco', 'botas'] as const) peca(q[e], e);
@@ -108,11 +108,11 @@ export function leMochila(d: unknown): Mochila {
 /** Soma os efeitos do que está vestido. */
 export function efeitos(m: Mochila, arma: Arma, amuletos: readonly Amuleto[]) {
   return {
-    dano: (1 + 0.08 * m.nivel.armas) * (m.lanterna === 'lente' ? 1.08 : 1), lodo: m.oleo === 'salgado' ? 1.2 : 1, costas: amuletos.includes('dente') ? 1.25 : 1,
-    sofre: (1 - 0.04 * m.nivel.casaco) * (m.chapeu === 'elmo' ? 0.85 : 1) * (m.botas === 'chumbo' ? 0.92 : 1), dor: m.botas === 'chumbo' ? 0.6 : 1,
+    dano: (1 + 0.08 * m.nivel.armas) * (m.lanterna === 'lente' ? 1.08 : 1) * (amuletos.includes('cutelo') ? EFEITO.cutelo : 1), lodo: m.oleo === 'salgado' ? 1.2 : 1, costas: amuletos.includes('dente') ? 1.25 : 1,
+    sofre: (1 - 0.04 * m.nivel.casaco) * (m.chapeu === 'elmo' ? 0.85 : 1) * (m.botas === 'chumbo' ? 0.92 : 1) * (amuletos.includes('lencol') ? EFEITO.lencol : 1), dor: (m.botas === 'chumbo' ? 0.6 : 1) * (amuletos.includes('mo') ? EFEITO.mo : 1),
     revide: m.oleo === 'ambar' ? 1.35 : 1, janela: 1 + 0.12 * m.nivel.lanterna, passo: m.botas === 'chumbo' ? 0.86 : 1, esquiva: m.chapeu === 'elmo' ? 1.2 : 1, folego: amuletos.includes('no') ? 1.3 : 1,
-    barulho: (m.botas === 'feltro' ? P.feltro : 1) * (m.chapeu === 'capuz' ? 0.85 : 1) * (amuletos.includes('mudo') ? P.mudo : 1) * (arma === 'ancora' ? 1.3 : 1), visto: (m.chapeu === 'capuz' ? P.capuz : 1) * (m.lanterna === 'cega' ? P.cega : 1),
+    barulho: (m.botas === 'feltro' ? P.feltro : 1) * (m.chapeu === 'capuz' ? 0.85 : 1) * (amuletos.includes('mudo') ? P.mudo : 1) * (arma === 'ancora' ? 1.3 : 1), visto: (m.chapeu === 'capuz' ? P.capuz : 1) * (m.lanterna === 'cega' ? P.cega : 1) * (amuletos.includes('apito') ? EFEITO.apito : 1),
     cheiro: m.oleo === 'peixe' ? P.peixe : m.oleo === 'ambar' ? P.ambar : 1, pisada: m.botas === 'chumbo' ? P.chumbo : 1, olhar: m.lanterna === 'lente' ? P.lente : 1,
-    luz: (m.lanterna === 'cega' ? 0.8 : 1) * (1 + 0.07 * m.nivel.lanterna),
+    luz: (m.lanterna === 'cega' ? 0.8 : 1) * (1 + 0.07 * m.nivel.lanterna) * (amuletos.includes('ramo') ? EFEITO.ramo : 1),
   };
 }

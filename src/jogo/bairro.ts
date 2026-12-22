@@ -4,7 +4,7 @@ import { Mundo, limita, type Alvo, type Entrada } from './mundo';
 import { RUA as C, FAROLEIRO, REDEIRO } from './regras';
 import { AMULETOS, type Amuleto } from './amuletos';
 import { MATERIAIS, PECAS, type Material, type Consumivel, type Item, type Mochila, type Peca } from './itens';
-import { ALTURA, BAIRROS, BICHOS, CASCO, DEIXA, MARCAS, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
+import { ALTURA, BAIRROS, BICHOS, CASCO, DEIXA, MARCAS, MINI, MORTE_MINI, PESADO, ehMini, submersa, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
 
 export type EstadoB = 'parado' | 'persegue' | 'prepara' | 'golpe' | 'volta' | 'presa' | 'atordoado' | 'morto';
 export interface Bicho extends Alvo {
@@ -113,7 +113,7 @@ export class Bairro extends Mundo {
   get pertoDaPagina() { return !this.lida && Math.hypot(this.f.x - this.def.pagina.x, this.f.y - this.def.pagina.y - 4) < 24; }
   get emLuta() { return this.moreiasVivas.length > 0 || this.vivos.some(r => r.estado !== 'parado') || this.bichosVivos.some(q => q.estado !== 'parado'); }
   protected get alvos(): Alvo[] {
-    return [...super.alvos, ...this.bichosVivos.filter(q => q.estado !== 'presa' && q.alto < 22 && !(q.tipo === 'afogado' && q.estado === 'parado'))];
+    return [...super.alvos, ...this.bichosVivos.filter(q => q.estado !== 'presa' && q.alto < 22 && !(submersa(q.tipo) && q.estado === 'parado'))];
   }
 
   passo(e: Entrada, dt: number) {
@@ -166,16 +166,17 @@ export class Bairro extends Mundo {
   private bicho(q: Bicho, dt: number) {
     const f = this.f, S = BICHOS[q.tipo], dx = f.x - q.x, dy = f.y - q.y, d = Math.hypot(dx, dy) || 1;
     q.t += dt; q.flash -= dt; q.espera -= dt; q.impacto = Math.max(0, q.impacto - 7 * dt);
-    if (q.estado === 'morto') return;
+    if (q.estado === 'morto') { if (ehMini(q.tipo) && !q.acertou && q.t >= MORTE_MINI) this.deixaPeca(q); return; }
     if (f.estado === 'morto') { if (q.estado === 'presa') this.vai(q, 'volta'); return; }
     if (q.puxado > 0) { q.puxado -= dt; if (Math.abs(dx) > 24) q.x += q.dirPuxao * 230 * dt; }
     switch (q.estado) {
       case 'parado': {
         // o afogado só sente passo pesado na água; a guarda da porta não espera ser achada pelas costas
-        const sente = q.tipo === 'afogado' ? d < 20 || (d < S.visao && ((f.andando && !this.leve) || f.estado === 'ataque' || f.estado === 'esquiva')) : d < S.visao * this.ef.visto;
+        const sente = submersa(q.tipo) ? d < 20 + (q.tipo === 'enguia' ? 20 : 0) || (d < S.visao && ((f.andando && !this.leve) || f.estado === 'ataque' || f.estado === 'esquiva')) : d < S.visao * this.ef.visto;
         if (!sente) break;
         q.lado = dx > 0 ? 1 : -1;
-        if (q.tipo === 'afogado') { this.som('agua', q.x, q.y); q.acertou = false; this.vai(q, 'prepara'); } else { this.som('aviso', q.x, q.y); this.vai(q, 'persegue'); }
+        if (submersa(q.tipo)) { this.som('agua', q.x, q.y); q.acertou = false; this.vai(q, 'prepara'); } else { this.som('aviso', q.x, q.y); this.vai(q, 'persegue'); }
+        if (ehMini(q.tipo)) { this.msg = `${MINI[q.tipo].nome} barra o caminho.`; this.som('rugido', q.x, q.y); }
         break;
       }
       case 'persegue': this.caca(q, dx, dy, d, dt); break;
@@ -205,7 +206,7 @@ export class Bairro extends Mundo {
     if (S.modo === 'perto') {
       if (longe < S.alcance - 5 && Math.abs(dy) < 11) { if (pronto) prepara(); return; }
       anda(f.x - q.lado * 20, f.y);
-      if (q.tipo === 'afogado' && d > 230) { this.vai(q, 'parado'); this.som('agua', q.x, q.y); } // volta para a água
+      if (submersa(q.tipo) && d > (q.tipo === 'enguia' ? 70 : 230)) { this.vai(q, 'parado'); this.som('agua', q.x, q.y); } // volta para a água
     } else if (S.modo === 'investe') {
       if (pronto && longe < S.alcance && Math.abs(dy) < 10) return prepara();
       const quer = pronto ? S.alcance * 0.55 : S.alcance * 0.85; // recua devagar: dá para alcançar quem está esperando a vez
@@ -225,9 +226,15 @@ export class Bairro extends Mundo {
     const S = BICHOS[q.tipo], f = this.f;
     if (S.modo === 'perto') {
       const frente = dx * q.lado;
-      if (!q.acertou && frente > -8 && frente < S.alcance && Math.abs(dy) < 14 && !this.invencivel) { q.acertou = true; this.apanha(S.dano, q.lado); this.espeta(q); }
+      if (!q.acertou && !(ehMini(q.tipo) && q.t < PESADO) && frente > -8 && frente < S.alcance && Math.abs(dy) < 14 && !this.invencivel) { q.acertou = true; this.apanha(S.dano, q.lado); this.espeta(q); }
     } else if (q.tipo === 'lampadeiro') {
       if (!q.acertou) { q.acertou = true; this.marca('fogo', f.x, f.y, { x: q.x + q.lado * 18, y: q.y - 38 }); this.som('lente', q.x, q.y); }
+    } else if (q.tipo === 'calafate') { // o balde de piche cai onde você estava
+      if (!q.acertou) { q.acertou = true; this.marca('piche', f.x, f.y, { x: q.x + q.lado * 10, y: q.y - 20 }); this.som('jato', q.x, q.y); }
+    } else if (q.tipo === 'arpoador' || q.tipo === 'espantalho') { // acertam em linha reta; o arpão ainda puxa
+      const frente = dx * q.lado;
+      if (!q.acertou) { q.acertou = true; q.n = 0; this.som(q.tipo === 'arpoador' ? 'corrente' : 'vento', q.x, q.y); if (frente > 0 && frente < S.alcance && Math.abs(dy) < 12 && !this.invencivel) { q.n = 1; this.apanha(S.dano, q.lado); } }
+      if (q.n === 1 && q.tipo === 'arpoador' && frente > 26) f.x -= q.lado * Math.min(frente - 26, 240 * dt);
     } else if (q.tipo === 'devoto') { // três chamados, cada um onde você estiver na hora
       if (q.n < 3 && q.t >= q.n * 0.4) { q.n++; this.marca('tentaculo', f.x, f.y, q); this.som('ouviu', f.x, f.y); }
     } else {
@@ -268,12 +275,19 @@ export class Bairro extends Mundo {
     if (q.estado === 'prepara') q.impacto += impacto * 0.6;
     if (q.estado === 'parado') this.vai(q, 'persegue');
     if (q.vida <= 0) {
-      this.vai(q, 'morto'); this.som('caiu', q.x, q.y);
+      this.vai(q, 'morto'); this.som('caiu', q.x, q.y); q.acertou = false;
       this.larga(DEIXA[q.tipo]); this.sobra(q);
+      if (ehMini(q.tipo)) { this.msg = `${MINI[q.tipo].nome} caiu.`; this.tremor = Math.max(this.tremor, 4); }
       if (q.tipo === 'salgado') this.marca('sal', q.x, q.y, q);
       if (q.deixa) this.frascos.push({ x: limita(q.x, this.sala.x0 + 8, this.sala.x1 - 8), y: q.y });
       if (q.guarda && this.portaAberta) this.msg = 'O caminho está livre.';
     } else if (q.impacto >= S.equilibrio) { q.impacto = 0; this.vai(q, 'atordoado'); }
+  }
+  /** Terminada a morte, o mini-chefe deixa a sua peça no chão; quem já a pegou não ganha outra. */
+  private deixaPeca(q: Bicho) {
+    if (!ehMini(q.tipo)) return; q.acertou = true;
+    const id = `${this.def.id}-mini`; if (this.mochila.pegou.includes(id)) return;
+    this.premios.push({ x: q.x, y: q.y, item: MINI[q.tipo].deixa as Item, qtd: 1, de: id }); this.som('achado', q.x, q.y); this.msg = `Ficou no chão: ${AMULETOS[MINI[q.tipo].deixa].nome}.`;
   }
   /** De vez em quando cai também algo para o cinto; a chave cai sempre de quem a leva. */
   private sobra(q: Bicho) {
@@ -283,7 +297,7 @@ export class Bairro extends Mundo {
   protected usaCinto() {
     const antes = this.sinal; super.usaCinto();
     if (this.mochila.usa === 'atadura') for (const q of this.bichos) if (q.estado === 'presa') this.vai(q, 'volta');
-    if (this.sinal > antes) for (const q of this.bichosVivos) if (Math.abs(q.x - this.f.x) < 180 && (q.tipo === 'ave' || q.tipo === 'afogado')) { q.alto = Math.min(q.alto, 20); this.atordoa(q); }
+    if (this.sinal > antes) for (const q of this.bichosVivos) if (Math.abs(q.x - this.f.x) < 180 && (q.tipo === 'ave' || submersa(q.tipo))) { q.alto = Math.min(q.alto, 20); this.atordoa(q); }
   }
   protected separa() {
     super.separa();

@@ -34,7 +34,7 @@ describe('rua larga', () => {
   it('um jogador cuidadoso atravessa a rua inteira', () => {
     const m = new RuaDoPorto(); let t = 0;
     for (; t < 240 && !m.venceu && m.f.estado !== 'morto'; t += DT) {
-      const f = m.f, alvo = [...m.vivos.filter(r => r.estado !== 'parado' || r.x - f.x < 130), ...m.moreiasVivas].sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0], e: Entrada = { x: 0, y: 0 };
+      const f = m.f, alvo = [...m.vivos.filter(r => r.estado !== 'parado' || r.x - f.x < 130), ...m.moreiasVivas, ...m.bichosVivos.filter(q => q.estado !== 'parado' || Math.abs(q.x - f.x) < 130)].sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0], e: Entrada = { x: 0, y: 0 };
       if (alvo) {
         const dx = alvo.x - f.x, dy = alvo.y - f.y, perigo = (alvo as { estado: string }).estado, perto = Math.abs(dx) < 62;
         if ((perigo === 'golpe' || perigo === 'bote') && perto && Math.abs(dy) < 18) { e.esquivar = true; e.x = Math.sign(dx) || 1; e.y = dy > 0 ? -1 : 1; }
