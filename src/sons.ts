@@ -86,6 +86,8 @@ export function liga() {
   chuva.buffer = ruido; chuva.loop = true; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0.035;
   chuva.connect(f).connect(g).connect(efeitos); chuva.start();
 }
+/** Para os sons compostos (sustos.ts): o contexto, a saída dos efeitos, o eco e o ruído. Nulo antes do primeiro clique. */
+export function audio() { return ctx ? { ctx, saida: efeitos, eco, ruido } : null; }
 /** Cala tudo quando o jogo sai da tela, no celular. */
 export function dorme(sim: boolean) { if (ctx) void (sim ? ctx.suspend() : ctx.resume()); }
 export function alternaSom() { mudo = !mudo; if (ctx) geral.gain.value = mudo ? 0 : 0.7; }

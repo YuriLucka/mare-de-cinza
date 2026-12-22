@@ -52,12 +52,12 @@ describe('combate', () => {
 describe('achados', () => {
   it('inimigo deixa querosene, nunca equipamento', () => {
     const { m, f, r } = cena(40); r.vida = 1; aperta(m, { atacar: true }); roda(m, 0.5);
-    expect(r.estado).toBe('morto'); expect(m.frascos.length).toBe(1); expect(f.temRede).toBe(false);
+    expect(r.estado).toBe('morto'); expect(m.frascos.length).toBe(1);
   });
-  it('arca acorda a rua, dá o colete uma vez e chama a segunda onda', () => {
+  it('arca acorda a rua, dá ferro uma vez e chama a segunda onda', () => {
     const m = new Mundo(), f = m.f, r = m.redeiros[0]; f.x = 268; f.y = 116; r.x = 100;
     aperta(m, { abrir: true }); expect(r.estado).toBe('persegue');
-    r.estado = 'morto'; roda(m, 1.5); expect(f.casaco).toBe('rede'); expect(m.pertoDaArca).toBe(false);
+    r.estado = 'morto'; roda(m, 1.5); expect(m.mochila.mat.ferro).toBe(3); expect(m.pertoDaArca).toBe(false);
     roda(m, 3.2); expect(m.vivos.length).toBe(2);
   });
 });

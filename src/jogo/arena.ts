@@ -23,7 +23,7 @@ export class Arena extends Mundo {
   constructor() {
     super();
     this.redeiros = []; this.arca = { x: -200, y: -200, aberta: true };
-    Object.assign(this.f, { x: 78, y: 152, temRede: true, frascos: 4 });
+    Object.assign(this.f, { x: 78, y: 152, frascos: 4 });
     this.s = {
       x: 190, y: 124, lado: -1, vida: R.vida, impacto: 0, flash: 0, raio: R.raio, pesado: true, estado: 'escuta', t: 0, seq: 0, pausa: 1.6,
       acertou: false, raioVarrida: 60, batidas: 0, altura: 0, de: { x: 0, y: 0 }, para: { x: 0, y: 0 },

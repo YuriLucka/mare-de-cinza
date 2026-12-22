@@ -25,22 +25,43 @@ export function keeper(b,pose='idle',f=1,t=0){const u=pose=='idle'?Math.round(Ma
  else{const c=pose=='cinto';if(!c)b.line(-4,-17,-10,-15,3,G.coat,.1);else if(G.solto)b.line(-4,-17,-7,-11,3,G.coat,.1);lamp(b,c?-8:-12,c?-5:-9,f);if(c||pose=='bare')return;b.line(4,-16,11,-14,3,G.coat,.5);
   if(pose=='thrust'){b.line(2,-14,32,-14,1,'wood',1.8);b.poly([[31,-17],[41,-14],[31,-11]],'bone',1)}
   else{const s=Math.sin(t*2)*2;b.line(8,-14,18,-15,1,'wood',1.6);b.chain([[18,-15],[28,-24+s],[40,-23+s],[51,-13]]);b.poly([[50,-16],[61,-10],[51,-9]],'bone',1)}}}
-export function redeiro(b,t=0,pose='',k=0){const s=Math.sin(t*1.7);
- b.line(-4,-9,-6,0,3,'flesh',-.6);b.line(4,-9,6,0,3,'flesh',-.3);
- b.poly([[-9,-5],[9,-6],[11,-20],[4,-27],[-7,-25],[-12,-15]],'cloth',(x,y)=>-x*.05-(y+16)*.07);
- for(let y=-25;y<-4;y++)for(let x=-12;x<12;x++)if(((x+y+80)%5==0||(x-y+80)%5==0)&&b.m[(y+Math.round(b.oy))*b.w+x+Math.round(b.ox)])b.p(x,y,'bone',-.7);
- for(let i=-8;i<9;i+=4){b.line(i,-5,i+H(i+9)*2-1,-1,1,'bone',-1);}
- for(const[x,y,r]of[[-9,-25,4],[-3,-28,4],[-11,-19,3],[-7,-30,3],[-13,-24,3]]){b.ell(x,y+s*.4,r,r,'bone',-.3);b.rect(x-1,y-1+s*.4,2,2,'ink')}
- b.p(-13,-23,'eye');b.p(-12,-23,'eye');b.p(-12,-22,'eye');for(const[x,y]of[[-5,-9],[2,-12],[7,-8]]){b.ell(x,y,1.8,1.8,'rust',1);b.p(x,y-1,'rust',2.4)}for(let i=0;i<3;i++)b.line(5,-22+i*3,10-i*.5,-20+i*3,1,'flesh',.5);{const g=Math.sin(t*2.3);b.line(9,-12,12+g,-6,1,'bone',-.6);b.p(11+g,-5,'stone',2);b.p(10+g,-6,'stone',2)}
+// pescador afogado, enrolado na própria rede: o que ficou preso nela veio junto
+export function redeiro(b,t=0,pose='',k=0){const s=Math.sin(t*1.7),c=Math.sin(t*2.3);
+ // pernas: calça rasgada, canela nua e inchada
+ b.line(-3,-11,-6,-2,3,'cloth',-.4);b.line(4,-11,5,-2,3,'cloth',-.9);for(const[x,y]of[[-5,-5],[5,-6]])b.p(x,y,'afogado',.2);
+ b.line(-6,-3,-7,0,2,'afogado',-.1);b.line(5,-3,6,0,2,'afogado',-.6);b.rect(-10,0,4,1,'afogado',-.5);b.rect(5,0,4,1,'afogado',-.9);
+ // tronco curvado, costelas e a barriga d'água
+ b.ell(1,-18,8,9,'afogado',.1);b.ell(-2,-13,6,4.5,'afogado',.5);for(let i=0;i<4;i++)b.line(-7,-23+i*2.6,-2,-22+i*2.4,1,'afogado',-1);b.p(-3,-12,'ink');
+ for(const[x,y]of[[2,-20],[5,-15],[-1,-16]])b.p(x,y,'kraken',.6);// manchas de lodo
+ // a rede: capa nas costas e capuz na cabeça, com nós claros
+ b.poly([[-10,-27],[-7,-36],[2,-38],[10,-31],[13,-18],[12,-7],[8,-4],[6,-11],[3,-8],[1,-13]],'cloth',(x,y)=>-.5-x*.03-(y+20)*.03);
+ for(let y=-38;y<-4;y++)for(let x=-11;x<14;x++){const i=(y+Math.round(b.oy))*b.w+x+Math.round(b.ox);if(b.m[i]===0)continue;if(((x+y+90)%4==0||(x-y+90)%4==0)&&b.m[i]!==0&&x>-1)b.p(x,y,'bone',((x+y+90)%8==0&&(x-y+90)%8==0)?1.2:-.5)}
+ // rosto sob o capuz: órbita funda, um olho aceso, queixo caído
+ b.ell(-6,-29,4,5,'afogado',.4);b.ell(-7,-31,1.6,1.4,'ink');b.p(-7,-31,'eye',1.8);b.ell(-4,-31,1.2,1.2,'ink');b.rect(-9,-26,4,3,'ink');for(const x of[-9,-7,-5])b.p(x,-26,'bone',1.6);b.p(-8,-24,'bone',1);
+ for(let i=0;i<5;i++)b.line(-10+i*1.5,-34,-12+i*1.2,-30+H(i,3)*3,1,'kraken',.3);// cabelo de alga
+ // o que a rede pescou: espinha de peixe, anzol, uma cabeça de peixe
+ b.line(4,-27,10,-24,1,'bone',.8);for(let i=0;i<4;i++)b.line(5+i*1.5,-28+i*.7,5+i*1.5,-23+i*.7,1,'bone',.2);b.ell(11,-24,2,1.6,'bone',1);
+ b.ell(8,-14,2.6,2,'stone',.6);b.p(7,-15,'ink');b.p(6,-14,'rust',1.4);b.line(3,-33,3,-29,1,'stone',1.6);b.line(3,-29,5,-28,1,'stone',1.6);
+ // chumbadas que balançam e a água que escorre
+ for(const[x,y]of[[12,-7],[8,-4],[13,-14]]){const o=Math.sin(t*2+x)*1;b.line(x,y,x+o,y+3,1,'bone',-.6);b.ell(x+o,y+4,1.2,1.4,'stone',1.4)}
+ for(let i=0;i<4;i++){const p=(t*16+i*11)%22;b.p(-9+i*5,-20+p,'water',1.6-p/20)}
  // o braço da frente conta o golpe: sobe na preparação, varre no ataque
- if(pose=='prepara'){const u=Math.min(1,k*2.2),x=-15+u*3,y=-14-u*19;b.line(-8,-19,x,y,3,'flesh',.5);b.line(x,y,x-5+u*3,y-8*u+6*(1-u),2,'flesh',.4);for(const q of[-4,-1,2])b.line(x-4+q,y-9*u+5,x-6+q*1.8,y-15*u+7,1,k>.6?'fire':'rust',1.6);if(k>.6)b.rect(-14,-24,3,2,'hot')}
- else if(pose=='golpe'){b.line(-8,-18,-20,-12,3,'flesh',.6);b.line(-20,-12,-27,-5,2,'flesh',.5);for(const q of[-4,-1,2])b.line(-27,-5,-31+q,1,1,'rust',2);for(let a=2.4;a<4.1;a+=.05)if(H(a*50|0)>.35)b.p(-8+Math.cos(a)*25,-14+Math.sin(a)*22,'bone',1.6)}
- else{b.line(-8,-18,-17,-13+s,3,'flesh',.2);b.line(-17,-13+s,-20,-5+s,2,'flesh',0);for(const k of[-4,-1,2])b.line(-20,-5+s,-20+k,1+s,1,'rust',1)}
- b.line(8,-17,15,-9,3,'flesh',-.4);b.line(15,-9,14,-2,2,'flesh',-.5);for(const k of[-2,1,4])b.line(14,-3,14+k,1,1,'rust',.4)}
+ const mao=(x,y,a,quente)=>{for(const q of[-1,0,1]){const ax=Math.cos(a+q*.4),ay=Math.sin(a+q*.4);b.line(x,y,x+ax*4,y+ay*4,1,'afogado',.6);b.line(x+ax*4,y+ay*4,x+ax*6.5,y+ay*6.5,1,quente?'fire':'bone',quente?1.8:1)}};
+ if(pose=='prepara'){const u=Math.min(1,k*2.2),x=-15+u*3,y=-14-u*19;b.line(-7,-20,x,y,3,'afogado',.4);b.line(x,y,x-4+u*3,y-7*u+5*(1-u),2,'afogado',.5);mao(x-4+u*3,y-7*u+5*(1-u),-1.9,k>.6);if(k>.6)b.rect(-8,-32,2,2,'hot')}
+ else if(pose=='golpe'){b.line(-7,-19,-19,-13,3,'afogado',.5);b.line(-19,-13,-26,-6,2,'afogado',.4);mao(-26,-6,2.3,false);for(let a=2.4;a<4.1;a+=.04)if(H(a*50|0)>.3)b.p(-8+Math.cos(a)*25,-14+Math.sin(a)*22,'bone',1.8-Math.abs(a-3.2))}
+ else{b.line(-7,-19,-15,-13+s,3,'afogado',.2);b.line(-15,-13+s,-18,-6+s,2,'afogado',-.1);mao(-18,-6+s,1.9,false)}
+ b.line(8,-18,14,-10,3,'afogado',-.5);b.line(14,-10,13,-3+c*.5,2,'afogado',-.6);mao(13,-3+c*.5,1.4,false)}
 // moreia de lodo; abre: boca, de 0 a 1; a cabeça fica à esquerda
-export function moreia(b,t=0,abre=0,estica=0){for(const[x,k]of[[-8,-3],[-3,2],[11,-2],[16,3]]){const w=Math.sin(t*2+x)*1.5;b.line(x,-8,x+k+w,-4,2,'flesh',-.5);b.line(x+k+w,-4,x+k-2+w,0,2,'flesh',-.8)}
- const onda=1-estica*.8;for(let i=40;i>=0;i--){const x=-14+i*(1+estica*.15),y=-11-Math.sin(i*.17+t)*2.5*onda-(i>30?(i-30)*.8*onda:0),r=i>26?Math.max(1,5-(i-26)*.3):i<6?4.6:5.2;b.ell(x,y,r*.7,r,'flesh',-.4+(i%7<2?-.5:0),1.3);if(i%4==0)b.line(x,y-r-2,x+1,y-r,1,'rust',.7);if(i%6==2&&i<30)b.p(x,y+2,'eye',1)}
- const y=-11-Math.sin(t)*2.5*onda,a=abre*3;b.ell(-17,y,4,6+a*.6,'rust',.2);b.ell(-18,y,3,4.5+a*.7,'ink');for(const[q,w]of[[-18,-5],[-20,-2],[-20,2],[-18,4],[-15,-3],[-15,2]])b.p(q,y+w+Math.sign(w)*a*.5,'bone',2);b.p(-10,y-3,'eye');b.p(-9,y-3,'eye')}
+export function moreia(b,t=0,abre=0,estica=0){
+ for(const[x,k]of[[-8,-3],[-3,2],[11,-2],[16,3]]){const w=Math.sin(t*2+x)*1.5;b.line(x,-8,x+k+w,-4,2,'kraken',-.6);b.line(x+k+w,-4,x+k-2+w,0,2,'kraken',-.9);b.p(x+k-3+w,0,'bone',.6)}// patas de lodo, com unha
+ const onda=1-estica*.8;
+ for(let i=40;i>=0;i--){const x=-14+i*(1+estica*.15),y=-11-Math.sin(i*.17+t)*2.5*onda-(i>30?(i-30)*.8*onda:0),r=i>26?Math.max(1,5-(i-26)*.3):i<6?4.6:5.2;
+  b.ell(x,y,r*.7,r,'kraken',-.2+(i%7<2?-.4:0),1.3);b.p(x,y+r-1,'nacar',-.3);// barriga clara
+  if(i%3==0)b.p(x,y-r+1,'kraken',1.3);if(i%4==0)b.line(x,y-r-3,x+1.5,y-r,1,'rust',.9);if(i%6==2&&i<30){b.p(x,y+1,'eye',1.4);b.p(x+1,y+1,'eye',.2)}if(i%5==1)b.p(x-1,y-1,'ink',-.5)}
+ const y=-11-Math.sin(t)*2.5*onda,a=abre*3;
+ b.ell(-16,y-1,5,6+a*.5,'kraken',.5);b.ell(-19,y,3.4,4.5+a*.8,'ink');b.ell(-19.5,y,2,3+a*.6,'sangue',-1);
+ for(const[q,w]of[[-18,-5],[-20,-3],[-21,0],[-20,3],[-18,5],[-16,-4],[-16,4]])b.line(q,y+w+Math.sign(w)*a*.5,q,y+w*.6+Math.sign(w)*a*.5,1,'bone',2.2);// dentes em agulha
+ b.ell(-12,y-3,1.8,1.6,'ink');b.p(-12,y-3,'eye',2);b.p(-11,y-4,'bone',2.6);for(let i=0;i<3;i++)b.p(-9-i,y+3+i*.3,'kraken',-1)}
 const arm=(b,x,y)=>{b.line(4,-16,x,y,3,G.coat,.5);b.ell(x,y,1.5,1.5,'bone',.6)};
 // ponto a distância d da mão, na direção a, com desvio lateral o
 const at=(x,y,a)=>(d,o=0)=>[x+Math.cos(a)*d-Math.sin(a)*o,y+Math.sin(a)*d+Math.cos(a)*o];

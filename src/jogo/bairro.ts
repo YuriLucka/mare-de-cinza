@@ -4,7 +4,7 @@ import { Mundo, limita, type Alvo, type Entrada } from './mundo';
 import { RUA as C, FAROLEIRO, REDEIRO } from './regras';
 import { AMULETOS, type Amuleto } from './amuletos';
 import { MATERIAIS, PECAS, type Material, type Consumivel, type Item, type Mochila, type Peca } from './itens';
-import { ALTURA, BAIRROS, BICHOS, CASCO, DEIXA, MARCAS, MATERIA, MINI, MORTE_MINI, PESADO, ehMini, submersa, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
+import { ALTURA, BAIRROS, achouEsconde, idEsconde, BICHOS, CASCO, DEIXA, MARCAS, MATERIA, MINI, MORTE_MINI, PESADO, ehMini, submersa, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
 
 export type EstadoB = 'parado' | 'persegue' | 'prepara' | 'golpe' | 'volta' | 'presa' | 'atordoado' | 'morto';
 export interface Bicho extends Alvo {
@@ -16,8 +16,8 @@ export interface Marca { tipo: keyof typeof MARCAS; x: number; y: number; t: num
 export interface Premio { x: number; y: number; item: Item | Material; qtd: number; de: string }
 /** Segundos da peça subindo sobre a cabeça, e do ícone no painel. */
 export const PEGA = 1.2, AVISO = 2.6;
-export interface Ponto { tipo: Esconderijo; x: number; y: number; item: Item; aberta: boolean; nova?: boolean }
-export const nomeDe = (i: Item) => Object.hasOwn(PECAS, i) ? PECAS[i as Peca] : AMULETOS[i as Amuleto];
+export interface Ponto { tipo: Esconderijo; x: number; y: number; item: Item | Material; aberta: boolean; nova?: boolean }
+export const nomeDe = (i: Item | Material) => Object.hasOwn(PECAS, i) ? PECAS[i as Peca] : Object.hasOwn(MATERIAIS, i) ? MATERIAIS[i as Material] : AMULETOS[i as Amuleto];
 /** A chama abaixo disso deixa ver os nichos. */
 export const NICHO = 45;
 export const SOBRA = 0.4; // tempo em que a marca ainda aparece depois de cair
@@ -49,18 +49,18 @@ export class Bairro extends Mundo {
 
   equipa(amuletos: readonly Amuleto[], m: Mochila) {
     super.equipa(amuletos, m);
-    for (const p of this.pontos) if ((m.tem as string[]).includes(p.item)) p.aberta = true;
+    this.def.esconde.forEach((e, i) => { if (achouEsconde(this.def.id, e, m)) this.pontos[i].aberta = true; });
     if (m.paginas.includes(this.def.id)) this.lida = true;
     for (const t of this.travas) if (m.travas.includes(t.id)) t.aberta = true;
     this.premios = this.travas.filter(t => t.aberta && t.premio !== 'atalho' && !m.pegou.includes(t.id)).map(t => this.premioDa(t));
     const volta = this.travas.filter(t => t.aberta && t.premio === 'atalho' && t.x > this.def.farolete.x).pop();
-    if (this.noFarolete && volta) { // volta pelo farolete que o croque acendeu: o caminho até ele já ficou para trás
+    if (this.noFarolete && volta) { // volta pelo farolete que a matraca destravou: o caminho até ele já ficou para trás
       this.f.x = volta.x - 24; this.cam = this.alvoCam();
       this.bichos = this.bichos.filter(q => q.x > this.f.x + 80 || q.chave); this.redeiros = this.redeiros.filter(r => r.x > this.f.x + 80);
     }
   }
-  /** Nicho só se vê com a chama baixa, com a lanterna coberta, ou com o Vidro do mar. */
-  visivel(p: Ponto) { return p.tipo !== 'nicho' || p.aberta || this.f.chama < NICHO || this.coberta || this.amuletos.includes('vidro'); }
+  /** Nicho só se vê com a chama baixa ou com a lanterna coberta. */
+  visivel(p: Ponto) { return p.tipo !== 'nicho' || p.aberta || this.f.chama < NICHO || this.coberta; }
   /** Nicho ainda escondido ao alcance: a parede sopra, e dá para cobrir a lanterna aqui. */
   get sopro() { const f = this.f; return this.pontos.find(p => !this.visivel(p) && Math.hypot(f.x - p.x, f.y - p.y - 8) < 32); }
   get ponto() { const f = this.f; return this.pontos.find(p => !p.aberta && this.visivel(p) && Math.hypot(f.x - p.x, f.y - p.y - 8) < 32); }
@@ -72,14 +72,14 @@ export class Bairro extends Mundo {
   private pega(p: Premio) {
     const m = this.mochila; this.premios = this.premios.filter(q => q !== p);
     if (p.item in MATERIAIS) { m.mat[p.item as Material] += p.qtd; this.msg = `Você pegou: ${MATERIAIS[p.item as Material].nome}, três peças.`; }
-    else { const i = p.item as Item; if (!m.tem.includes(i)) m.tem.push(i); if (i === 'rede') this.f.temRede = true; this.msg = `Você pegou: ${nomeDe(i).nome}. Está na sua bolsa.`; }
+    else { const i = p.item as Item; if (!m.tem.includes(i)) m.tem.push(i); this.msg = `Você pegou: ${nomeDe(i).nome}. Está na sua bolsa.`; }
     if (p.de && !m.pegou.includes(p.de)) m.pegou.push(p.de); if (!m.novos.includes(p.item)) m.novos.push(p.item);
     this.pegando = { item: p.item, t: 0 }; this.aviso = { item: p.item, qtd: p.qtd, t: 0 }; this.som('achado');
   }
   get trancado() { const p = this.ponto; return !!p && p.tipo === 'cofre' && !this.temChave; }
   protected acha() {
     const p = this.ponto; if (!p) return; const N = nomeDe(p.item);
-    p.aberta = p.nova = true; this.premios.push({ x: p.x, y: p.y + 10, item: p.item, qtd: 1, de: '' }); // a peça sai e fica na frente
+    p.aberta = p.nova = true; this.premios.push({ x: p.x, y: p.y + 10, item: p.item, qtd: p.item in MATERIAIS ? 3 : 1, de: idEsconde(this.def.id, [p.tipo, p.x, p.item]) }); // a peça sai e fica na frente
     this.msg = `Lá dentro: ${N.nome}. Pegue com E.`; this.som('arca');
     if (p.tipo === 'emPe') { const q = this.novo('afogado', p.x + 34, p.y + 14, 1); q.estado = 'prepara'; this.bichos.push(q); this.som('agua', q.x, q.y); this.msg = `Você tirou dele: ${N.nome}. Ele reagiu.`; }
   }
@@ -288,12 +288,12 @@ export class Bairro extends Mundo {
   private deixaPeca(q: Bicho) {
     if (!ehMini(q.tipo)) return; q.acertou = true;
     const id = `${this.def.id}-mini`; if (this.mochila.pegou.includes(id)) return;
-    this.premios.push({ x: q.x, y: q.y, item: MINI[q.tipo].deixa as Item, qtd: 1, de: id }); this.som('achado', q.x, q.y); this.msg = `Ficou no chão: ${AMULETOS[MINI[q.tipo].deixa].nome}.`;
+    const d = MINI[q.tipo].deixa; this.premios.push({ x: q.x, y: q.y, item: d, qtd: d in MATERIAIS ? 3 : 1, de: id }); this.som('achado', q.x, q.y); this.msg = `Ficou no chão: ${nomeDe(d).nome}.`;
   }
   /** De vez em quando cai também algo para o cinto; a chave cai sempre de quem a leva. */
   private sobra(q: Bicho) {
     if (q.chave) { this.temChave = true; this.msg = 'Ele levava a chave de um cofre.'; this.som('achado'); return; }
-    const i = this.bichos.indexOf(q), c: Consumivel[] = ['grosso', 'atadura', 'sino', 'sinal']; if (i % 3 === 0) { const k = c[(i / 3) % 4]; this.mochila.cinto[k]++; this.msg = `Caiu dele: ${{ grosso: 'punhado de sal', atadura: 'atadura', sino: 'sino de mão', sinal: 'foguete de sinal' }[k]}.`; }
+    const i = this.bichos.indexOf(q), c: Consumivel[] = ['grosso', 'atadura', 'sino']; if (i % 3 === 0) { const k = c[(i / 3) % 3]; this.mochila.cinto[k]++; this.msg = `Caiu dele: ${{ grosso: 'punhado de sal', atadura: 'atadura', sino: 'sino de mão' }[k]}.`; }
   }
   protected usaCinto() {
     const antes = this.sinal; super.usaCinto();

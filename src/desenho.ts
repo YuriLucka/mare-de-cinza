@@ -24,6 +24,8 @@ import { desenhaAguadeiro, fundoCisterna } from './desenhoAguadeiro';
 import { Salina } from './jogo/salina';
 import { desenhaSalina, fundoSalina, arDaSalina } from './desenhoSalina';
 import { FimDoMundo } from './jogo/cthulhu';
+import type { Pavor } from './jogo/pavor';
+import { apagaoNaTela, coracaoNaTela, gritoNaTela, rosto } from './desenhoPavor';
 import { desenhaCthulhu, fundoCthulhu, enlouquece } from './desenhoCthulhu';
 import type { Mundo, Evento } from './jogo/mundo';
 import { FAROLEIRO, REDEIRO, MOREIA, SINEIRA, NAUFRAGADOR, AGUADEIRO, VIUVA, CTHULHU } from './jogo/regras';
@@ -71,7 +73,7 @@ export interface Cinema { semPainel?: boolean; oculto?: number; extra?: (b: any,
 /** Passa o que está vestido para o desenho do faroleiro. */
 function trajes(M: Mochila, casaco: Mochila['casaco']) {
   const pano = { oleado: 'oil', rede: 'cloth', cracas: 'stone' }[casaco];
-  Object.assign(G, { coat: pano, hat: M.chapeu, boot: { couro: 'wood', feltro: 'cloth', chumbo: 'stone' }[M.botas], lamp: { latao: 'bronze', lente: 'rust', cega: 'wood' }[M.lanterna] });
+  Object.assign(G, { coat: pano, hat: 'sueste', boot: { couro: 'wood', feltro: 'cloth', chumbo: 'stone' }[M.botas], lamp: { latao: 'bronze', lente: 'rust', cega: 'wood' }[M.lanterna] });
   return pano;
 }
 /** O faroleiro parado com o equipamento da bolsa, para o retrato. */
@@ -177,10 +179,15 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
     return c.t < 0.13;
   });
 
+  const pv = w.chefeCaiu || f.estado === 'morto' ? undefined : (w as { pavor?: Pavor }).pavor, // com o chefe caído ou o faroleiro morto, o medo sai da tela
+    ap = pv?.apagao ?? 0; // no apagão a luz do lugar morre; fica só a lanterna, menor
+  if (ap) { luzes.splice(0, luzes.length, ...luzes.map(([x, y, r, k]) => [x, y, r, k * (1 - ap * 0.97)])); escuro *= 1 - ap * 0.96; } // cópias: algumas luzes são do cenário
   // a chama é a vida e a luz: quanto menor, mais escura a rua
   luzes.push([f.x - f.lado * (cinto ? 8 : 12), f.y - (cinto ? 5 : 9) - salto, (42 + vida * 108) * brilho * w.ef.luz + Math.sin(t * 7) * 2, f.estado === 'morto' ? 0.12 : (0.42 + vida * 0.55) * (brilho + 1) / 2 * (1 - (cinema.oculto ?? 0))]);
   if (M.lanterna === 'lente' && f.estado !== 'morto') for (let i = 1; i < 6; i++) luzes.push([f.x + f.lado * i * 24, f.y - 8, 24 + i * 3, 0.26 * brilho * (1 - i / 8) * (0.4 + vida * 0.6)]);
+  if (ap) luzes.splice(0, luzes.length, ...luzes.map(([x, y, r, k]) => [x, y, r * (1 - ap * 0.4), k]));
   if (w.sinal > 0) escuro += 3.2 * Math.min(1, w.sinal);
+  if (pv?.congelado) { const r = rosto(w); if (r) luzes.push([r[0] + MG - cam, r[1] + 30, 70, 0.45], [r[0] + MG - cam, r[1] + 4, 34, 0.25]); } // no grito, uma luz de baixo acende o rosto
   b.ox = bairro ? MG : 0; for (const l of luzes) l[0] += MG - cam;
   if (bairro) frenteDoBairro(b, bairro, t);
   else { largo.cola(b, MG); largo.estende(MG); }
@@ -198,6 +205,8 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   else if (w instanceof Salina && w.fase2 && w.v.estado !== 'morto') peliculaDeSal(g, w, t);
   else if (w instanceof FimDoMundo && w.fase >= 2 && w.c.estado !== 'morto') peliculaDoAbismo(g, w, t);
 
+  if (ap) apagaoNaTela(g, w, ap, t, MG - cam, f.x - f.lado * 10 + MG - cam, f.y - 8); // por cima do ar e da chuva
+  if (pv && f.estado !== 'morto') coracaoNaTela(g, pv.medo, pv.batida);
   if (vida < 0.3 && f.estado !== 'morto') { // chama quase no fim: a borda da tela arde
     const a = (0.3 - vida) / 0.3 * 0.5 + 0.2 + Math.sin(t * 6) * 0.08; g.fillStyle = '#7c321d';
     for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const d = Math.min(x, y, 319 - x, 179 - y); if (d > 13) { if (y > 13 && y < 166) x = Math.max(x, 305); continue; } if (BAY[(y & 3) * 4 + (x & 3)] + 0.5 < a * (1 - d / 14)) g.fillRect(x, y, 1, 1); }
@@ -233,10 +242,11 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   }
   if (!w.chefeCaiu && w instanceof Arena) vidaChefe(g, 'A SINEIRA', w.s.vida / SINEIRA.vida);
   if (!w.chefeCaiu && w instanceof CemiterioDeNavios) vidaChefe(g, 'O NAUFRAGADOR', w.n.vida / NAUFRAGADOR.vida);
-  if (!w.chefeCaiu && w instanceof Cisterna) vidaChefe(g, 'O AGUADEIRO', w.a.vida / AGUADEIRO.vida);
+  if (!w.chefeCaiu && w instanceof Cisterna) vidaChefe(g, 'O ENCHARCADO', w.a.vida / AGUADEIRO.vida);
   if (!w.chefeCaiu && w instanceof Salina) vidaChefe(g, 'A VIUVA DO SAL', w.v.vida / VIUVA.vida);
   const louco = w instanceof FimDoMundo ? w.loucura : 0; enlouquece(g, louco, t);
   if (w instanceof FimDoMundo && !w.venceu) vidaChefe(g, 'CTHULHU', w.c.vida / CTHULHU.vida, 3);
+  if (pv?.congelado) { gritoNaTela(g, w, pv.grito, MG); return g.setTransform(T0); } // no grito não há painel: só o rosto
   if (!cinema.semPainel) hud(g, louco > 0.45 ? Math.abs(Math.sin(t * 1.7)) : vida, t, f.folego / FAROLEIRO.folego, f.recuperavel / FAROLEIRO.chama, f);
   if (cinema.semPainel) return g.setTransform(T0);
   if (bairro?.aviso) avisoNoPainel(g, bairro.aviso.item, bairro.aviso.qtd, bairro.aviso.t / AVISO);

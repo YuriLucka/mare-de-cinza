@@ -54,7 +54,7 @@ export const CHEFES: Record<FaseChefe, Chefe> = {
     luz: (p, k, t) => ({ base: p < 2 ? 0 : 0.12 + pulso(k) * 0.5, luzes: p === 0 ? [luz(45, -86, 30 + Math.sin(t * 5) * 3, 0.85)] : p === 1 ? [luz(16, -82, 46, Math.min(0.8, k * 0.9))] : [luz(45, -86, 66, 0.7), luz(0, -62, 110, 0.5 + pulso(k) * 0.4)], feixe: p === 2 ? { x: X - 45, y: Y, a: Math.PI - 0.05 + Math.sin(k * 0.7) * 0.25, w: 0.3, f: 0.55 } : undefined }),
   },
   4: {
-    artigo: 'O', nome: 'AGUADEIRO', titulo: 'O que carrega o mar',
+    artigo: 'O', nome: 'ENCHARCADO', titulo: 'O que carrega o mar',
     texto: 'Quando a água partiu, guardou nas costas o que pôde. Sente cada passo dado nela.',
     closes: [[44, -10], [40, -62]], sons: ['agua', 'aviso', 'pancada'], chuva: 10, fundo: fundoCisterna,
     corpo: (q, t) => aguadeiro(q, t, { viga: -1.45, furos: 1 }),

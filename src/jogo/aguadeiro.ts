@@ -29,9 +29,9 @@ export class Cisterna extends Mundo {
   constructor() {
     super();
     this.redeiros = []; this.arca = { x: -200, y: -200, aberta: true };
-    Object.assign(this.f, { x: 64, y: 146, temRede: true, frascos: 4 });
+    Object.assign(this.f, { x: 64, y: 146, frascos: 4 });
     this.a = { x: 224, y: 128, lado: -1, vida: R.vida, impacto: 0, flash: 0, raio: R.raio, pesado: true, estado: 'procura', t: 0, seq: 0, pausa: 1.4, mira: Math.PI, acertou: false, calado: 0, golpes: 0 };
-    this.msg = 'O Aguadeiro sente a água mexer. Pedra seca esconde seus passos. Golpeie a tampa de um ralo para atraí-lo.';
+    this.msg = 'O Encharcado sente a água mexer. Pedra seca esconde seus passos. Golpeie a tampa de um ralo para atraí-lo.';
   }
 
   protected get alvos(): Alvo[] { return this.a.estado === 'morto' ? [] : [this.a]; }

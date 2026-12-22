@@ -36,6 +36,16 @@ import { opcoes, aplica, PainelOpcoes } from './opcoes';
 import { DICAS, Professor, TODAS, type Acao as Licao, type Situacao } from './jogo/dicas';
 import { icone, type Icone } from './icones';
 import { FAROLEIRO } from './jogo/regras';
+import { Pavor } from './jogo/pavor';
+import { gritoDoChefe, somDoApagao, type Chefe } from './sustos';
+
+/** Qual chefe se enfrenta neste mundo; nulo fora das lutas contra chefes. */
+function chefeDe(m: Mundo): Chefe | null { return m instanceof Arena ? 'sineira' : m instanceof CemiterioDeNavios ? 'naufragador' : m instanceof Cisterna ? 'aguadeiro' : m instanceof Salina ? 'viuva' : m instanceof FimDoMundo ? 'cthulhu' : null; }
+/** O estado que o medo lê: segunda metade, distância do chefe e chama. */
+function perigo(m: Mundo) {
+  const c = m instanceof Arena ? m.s : m instanceof CemiterioDeNavios ? m.n : m instanceof Cisterna ? m.a : m instanceof Salina ? m.v : null, f = m.f;
+  return { fase2: m instanceof FimDoMundo ? m.fase >= 2 : !!(m as Arena).fase2, dist: c ? Math.hypot(c.x - f.x, c.y - f.y) : 80, vida: f.chama / FAROLEIRO.chama }; // Cthulhu está sempre em cima
+}
 
 const PASSO = 1 / 60;
 const GUARDA = 0.14; // um botão apertado um pouco cedo ainda vale por este tempo
@@ -411,7 +421,9 @@ class Rua extends Phaser.Scene {
     if (this.travessia) return this.atravessando(dt);
     if (this.convite) { if (!this.painel.aberto) trilha(0, 0); desenhaTitulo(this.tela.context, performance.now() / 1000); this.tela.refresh(); return; }
     if (this.pausado) return;
+    const pv = (this.mundo as { pavor?: Pavor }).pavor;
     this.jogado += dt; this.resto += dt;
+    if (pv?.congelado) this.resto = 0; // o grito da virada congela a luta
     while (this.resto >= PASSO) {
       this.resto -= PASSO;
       const f = this.mundo.f, { estado, arma, casaco } = f, w = this.mundo;
@@ -432,10 +444,12 @@ class Rua extends Phaser.Scene {
     if (vivo && !m.chefeCaiu) trilha(this.fase, tensao);
     if (m.chefeCaiu !== this.caiuSoou) { this.caiuSoou = m.chefeCaiu; if (m.chefeCaiu) { calaTrilha(); toca('vitoria'); } } // a música para e o acorde da vitória soa
     if ((m.f.estado === 'morto') !== this.morteSoou) { this.morteSoou = m.f.estado === 'morto'; if (this.morteSoou) { calaTrilha(); toca('derrota'); } }
-    if (vivo && m.f.chama < 30 && (this.coracao -= dt) <= 0) { this.coracao = 0.95; toca('coracao'); }
+    const chefe = chefeDe(m), mp = m as { pavor?: Pavor }; if (chefe && !mp.pavor) mp.pavor = new Pavor(); // o medo nasce com cada luta e some com ela
+    if (chefe && vivo && !m.chefeCaiu) { for (const s of mp.pavor!.passo(dt, perigo(m))) s === 'grito' ? gritoDoChefe(chefe) : s === 'apagao' ? somDoApagao() : toca('coracao'); }
+    else if (vivo && m.f.chama < 30 && (this.coracao -= dt) <= 0) { this.coracao = 0.95; toca('coracao'); }
     const evs = this.mundo.eventos.splice(0);
     const cam = m instanceof Bairro ? m.cam : 0, arma = m.f.arma;
-    for (const e of evs) { toca(e.som, e.x - cam, arma); if (e.som === 'acerto' && (arma === 'ancora' || arma === 'remo')) toca('pesado', e.x - cam); }
+    for (const e of evs) { toca(e.som, e.x - cam, arma); if (e.som === 'acerto' && arma === 'ancora') toca('pesado', e.x - cam); }
     if (evs.some(e => e.som === 'achado') && m.pegou && !this.reliquiaSoou) { this.reliquiaSoou = true; toca('reliquia'); }
     efeitos(evs); this.ar(dt);
     if (TOQUE && opcoes.vibra) { if (evs.some(e => e.som === 'dor')) navigator.vibrate?.(45); else if (evs.some(e => e.som === 'acerto')) navigator.vibrate?.(12); } // o golpe chega na mão

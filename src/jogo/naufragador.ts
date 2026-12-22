@@ -26,7 +26,7 @@ export class CemiterioDeNavios extends Mundo {
   constructor() {
     super();
     this.redeiros = []; this.arca = { x: -200, y: -200, aberta: true };
-    Object.assign(this.f, { x: 72, y: 146, temRede: true, frascos: 4 });
+    Object.assign(this.f, { x: 72, y: 146, frascos: 4 });
     this.n = { x: 204, y: 122, lado: -1, vida: R.vida, impacto: 0, flash: 0, raio: R.raio, pesado: true, estado: 'procura', t: 0, seq: 0, pausa: 1.6, mira: Math.PI, foco: 0, perdido: 0, acertou: false, estacas: 0 };
     this.msg = 'O Naufragador caça pela luz. Shift abafa a lanterna. Golpeie uma lente e faça o clarão passar por ela.';
   }

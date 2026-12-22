@@ -42,7 +42,7 @@ export function vence(j: Jornada, fase: number, tempo: number) {
 export const relogio = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** O que se diz quando um chefe cai: para onde a jornada pode seguir agora. */
 export function caminhoDepois(j: Jornada, f: Fase) {
-  if (f === 2) return 'Atrás do altar, três caminhos descem: a doca seca, o aqueduto e a estrada do sal. Escolha por onde começar.';
+  if (f === 2) return 'Atrás do altar, três caminhos descem: o Estaleiro dos Ossos, os Arcos que Choram e a Estrada do sal. Escolha por onde começar.';
   if (f !== 3 && f !== 4 && f !== 5) return CAMINHO[f] ?? '';
-  return liberada(j, 10) ? 'Os três caíram. Depois do sal não há mais praia: o fundo do mar se abriu.' : 'Restam outros caminhos. A carta náutica mostra quais.';
+  return liberada(j, 10) ? 'Os três caíram. Depois do sal não há mais praia: o lugar onde o mar dormia se abriu.' : 'Restam outros caminhos. A carta náutica mostra quais.';
 }

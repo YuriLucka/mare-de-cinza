@@ -87,7 +87,7 @@ describe('ordem livre', () => {
   it('a frase depois do chefe conta os caminhos que sobram', () => {
     expect(caminhoDepois(j(1, 2), 2 as Fase)).toContain('três caminhos');
     expect(caminhoDepois(j(1, 2, 7, 3), 3 as Fase)).toContain('carta náutica');
-    expect(caminhoDepois(j(1, 2, 7, 3, 8, 4, 9, 5), 5 as Fase)).toContain('fundo');
+    expect(caminhoDepois(j(1, 2, 7, 3, 8, 4, 9, 5), 5 as Fase)).toContain('onde o mar dormia');
     expect(caminhoDepois(j(1), 1 as Fase)).toBe('');
   });
 });

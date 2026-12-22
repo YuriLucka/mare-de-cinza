@@ -23,7 +23,7 @@ describe('achados', () => {
   });
   it('material vem em três peças, ao pegar', () => {
     const d = BAIRROS.doca, i = d.travas.findIndex(q => q.premio in MATERIAIS), t = d.travas[i], mat = t.premio as Material;
-    const b = new Bairro('doca'); b.equipa([], { ...novaMochila(), tem: ['ancora', 'croque'] }); b.bichos = [];
+    const b = new Bairro('doca'); b.equipa([], { ...novaMochila(), tem: ['ancora', 'matraca'] }); b.bichos = [];
     b.travas[i].aberta = true; b.mochila.travas.push(t.id); b.equipa([], b.mochila);
     expect(b.premios.map(p => p.item)).toEqual([mat]); pega(b); expect(b.mochila.mat[mat]).toBe(3);
   });

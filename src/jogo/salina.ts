@@ -32,7 +32,7 @@ export class Salina extends Mundo {
   constructor() {
     super();
     this.redeiros = []; this.arca = { x: -200, y: -200, aberta: true };
-    Object.assign(this.f, { x: 72, y: 146, temRede: true, frascos: 4 });
+    Object.assign(this.f, { x: 72, y: 146, frascos: 4 });
     this.v = { x: 226, y: 126, lado: -1, vida: R.vida, impacto: 0, flash: 0, raio: R.raio, pesado: true, estado: 'procura', t: 0, seq: 0, pausa: 1.5, mira: Math.PI, acertou: false, calado: 0 };
     this.msg = 'A Viúva fareja a sua fumaça. Olhe o vento, esconda-se atrás do sal e golpeie um braseiro para atraí-la.';
   }

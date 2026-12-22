@@ -5,7 +5,7 @@ import { imagem, quadro } from './arte/itens.js';
 import { carta } from './arte/carta.js';
 import { faroleiroVestido } from './desenho';
 import { AMULETOS, CABEM, alterna, type Amuleto } from './jogo/amuletos';
-import { BAIRROS, NOMES, ORDEM, type Fase, type NomeBairro } from './jogo/bairros';
+import { BAIRROS, NOMES, ORDEM, achouEsconde, type Fase, type NomeBairro } from './jogo/bairros';
 import { CONSUMIVEIS, MATERIAIS, NIVEL_MAX, OFICINA, PECAS, custo, efeitos, melhora, podeMelhorar, poe, temPeca, type Consumivel, type Espaco, type Material, type Melhoria, type Peca } from './jogo/itens';
 import { liberada, relogio, tem, type Jornada } from './jogo/jornada';
 import { FAROLEIRO } from './jogo/regras';
@@ -17,7 +17,7 @@ const PONTO = '<i class="ponto" aria-label="tem coisa nova"></i>', ehMaterial = 
 export type Aba = 'vestir' | 'itens' | 'carta' | 'diario' | 'farolete';
 const ABAS: Record<Aba, string> = { farolete: 'Farolete', vestir: 'Equipamento', itens: 'Itens', carta: 'Carta', diario: 'Diário' };
 type Lugar = 'arma0' | 'arma1' | Exclude<Espaco, 'arma'> | 'amuletos';
-const LUGARES: Record<Lugar, string> = { arma0: 'Arma 1', arma1: 'Arma 2', lanterna: 'Lanterna', oleo: 'Óleo', chapeu: 'Chapéu', casaco: 'Casaco', botas: 'Botas', amuletos: 'Amuletos' };
+const LUGARES: Record<Lugar, string> = { arma0: 'Arma 1', arma1: 'Arma 2', lanterna: 'Lanterna', oleo: 'Óleo', casaco: 'Casaco', botas: 'Botas', amuletos: 'Amuletos' };
 const MAX = { passo: 1, esquiva: 1 };
 const foto = (id: string, resto = '') => `<img alt="" src="${imagem(id)}"${resto}>`;
 
@@ -111,7 +111,7 @@ export class Bolsa {
     const paradas = ORDEM.filter(f => DISTRITO[f]).map(f => {
       const id = DISTRITO[f]!, D = BAIRROS[id], chefe = ORDEM[ORDEM.indexOf(f) + 1], visto = liberada(j, f), aceso = m.farois.includes(id);
       if (!visto) return '<li class="escuro"><b>Ainda no escuro</b><span>O caminho se mostra quando o chefe anterior cair.</span></li>';
-      const achou = D.esconde.filter(([, , i]) => (m.tem as string[]).includes(i)).length, r = j.recordes[chefe];
+      const achou = D.esconde.filter(e => achouEsconde(D.id, e, m)).length, r = j.recordes[chefe];
       const total = D.esconde.length + D.travas.length + 1, pegos = achou + D.travas.filter(t => m.travas.includes(t.id) && (t.premio === 'atalho' || m.pegou.includes(t.id))).length + Number(m.pegou.includes(`${id}-mini`)); // + a peça do mini-chefe
       const barra = `<div class="conta" role="img" aria-label="Achados: ${pegos} de ${total}"><span style="width:${Math.round(pegos / total * 100)}%"></span></div><small class="achados">Achados: ${pegos} de ${total}</small>`;
       return `<li class="${aceso ? 'aceso' : ''}"><b>${D.nome}</b>${barra}<span>Farolete ${aceso ? 'aceso' : 'apagado'}. Esconderijos: ${achou} de ${D.esconde.length}. Passagens abertas: ${D.travas.filter(t => m.travas.includes(t.id)).length} de ${D.travas.length}.${D.esconde.some(([q, , i]) => q === 'nicho' && !(m.tem as string[]).includes(i)) ? ' Um deles só aparece no escuro, onde a parede sopra frio.' : ''} ${m.paginas.includes(id) ? 'Página lida.' : 'Falta uma página do diário.'}${j.uso.includes('concha') && falta(D, m) ? ' ' + falta(D, m) : ''}</span><span>${r !== undefined ? `${NOMES[chefe]}: caiu em ${relogio(r)}.` : liberada(j, chefe) ? `${NOMES[chefe]} espera.` : 'Algo espera no fim do caminho.'}</span>${pode && aceso ? `<button type="button" data-faz="viaja" data-v="${f}">Viajar para cá</button>` : ''}</li>`;

@@ -45,7 +45,7 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'baleia', vol: 0.06, ritmo: '. . . . . . . . . . . . . . . . . . . . . . . . x . . . . . . .' },
     { inst: 'sussurro', vol: 0.05, ritmo: '. . . . . . x . . . . . . . . . . . . . . . . . . . . . . x . .' },
   ] },
-  1: { nome: 'Rua do porto', raiz: 40, modo: FRIGIO, passo: 0.26, compasso: 16, acordes: [0, 0, 1, 0], eco: 0.6, camadas: [
+  1: { nome: 'Cais dos Afogados', raiz: 40, modo: FRIGIO, passo: 0.26, compasso: 16, acordes: [0, 0, 1, 0], eco: 0.6, camadas: [
     { inst: 'drone', vol: 0.05, notas: DRONE, acorde: true },
     { inst: 'piano', vol: 0.06, notas: TEMA, oitava: 1 },
     { inst: 'rangido', vol: 0.05, ritmo: '. . . . . . x . . . . . . . . . . . . . . . . . . . . . . . . .' },
@@ -55,7 +55,7 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'agudo', vol: 0.03, nivel: 1, notas: '4 _ _ _ _ _ _ _ . . . . . . . .', oitava: 2 },
     { inst: 'taiko', vol: 0.3, nivel: 1, ritmo: 'X . . . . . . . X . . x . . . .' },
   ], tensa: { passo: 0.2 } },
-  7: { nome: 'Doca seca', raiz: 40, modo: FRIGIO, passo: 0.22, compasso: 16, acordes: [0, 0, 1, 0, 0, 4, 1, 0], eco: 0.6, camadas: [
+  7: { nome: 'Estaleiro dos Ossos', raiz: 40, modo: FRIGIO, passo: 0.22, compasso: 16, acordes: [0, 0, 1, 0, 0, 4, 1, 0], eco: 0.6, camadas: [
     { inst: 'drone', vol: 0.06, notas: DRONE, acorde: true },
     { inst: 'rangido', vol: 0.06, ritmo: 'x . . . . . . . . . . . x . . . . . . . . . . . . . . . . . . .' },
     { inst: 'cordas', vol: 0.05, notas: '0 _ _ _ 1 _ _ _ 0 _ _ _ . . . . 3 _ _ 1 _ _ 0 _ _ _ _ _ . . . . . . . .', oitava: 0 },
@@ -64,7 +64,7 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'tremolo', vol: 0.05, nivel: 1, notas: '0 _ _ _ _ _ _ _ 1 _ _ _ _ _ _ _', acorde: true },
     { inst: 'agudo', vol: 0.03, nivel: 1, notas: '. . . . . . . . 8 _ _ _ _ _ _ _', oitava: 1 },
   ], tensa: { passo: 0.17 } },
-  8: { nome: 'Aqueduto', raiz: 43, modo: HARM, passo: 0.24, compasso: 16, acordes: [0, 5, 0, 4], eco: 0.85, camadas: [
+  8: { nome: 'Os Arcos que Choram', raiz: 43, modo: HARM, passo: 0.24, compasso: 16, acordes: [0, 5, 0, 4], eco: 0.85, camadas: [
     { inst: 'caixinha', vol: 0.05, notas: '4 . . 3 . . 2 . . 1 . . 0 . . . 6 . . 5 . . 4 . . . . . . . . .', oitava: 2 },
     { inst: 'drone', vol: 0.05, notas: DRONE, acorde: true },
     { inst: 'gota', vol: 0.06, ritmo: '. . . x . . . . . . x . . . . . . x . . . . . . . . . . . x . .' },
@@ -81,7 +81,7 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'madeira', vol: 0.08, nivel: 1, ritmo: 'X . . x . . . . X . . . . x . .' },
     { inst: 'taiko', vol: 0.3, nivel: 1, ritmo: 'X . . . . . . . X . . . . . . .' },
   ], tensa: { passo: 0.19 } },
-  10: { nome: 'Fundo do mar', raiz: 40, modo: LOCRIO, passo: 0.3, compasso: 16, acordes: [0, 0, 4, 1], eco: 0.9, camadas: [
+  10: { nome: 'Onde o Mar Dormia', raiz: 40, modo: LOCRIO, passo: 0.3, compasso: 16, acordes: [0, 0, 4, 1], eco: 0.9, camadas: [
     { inst: 'drone', vol: 0.07, notas: DRONE, acorde: true },
     { inst: 'rumor', vol: 0.08, ritmo: 'x . . . . . . . . . . . . . . .' },
     { inst: 'baleia', vol: 0.05, ritmo: '. . . . . . . . . . . . . . . . . . . . . . x . . . . . . . . .' },
@@ -112,7 +112,7 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'tremolo', vol: 0.05, nivel: 1, notas: DRONE, acorde: true, triade: true },
     { inst: 'caixa', vol: 0.07, nivel: 1, ritmo: '. . x . . . x . . . x . x . x .' },
   ], tensa: { passo: 0.14 } },
-  4: { nome: 'O Aguadeiro', raiz: 41, modo: FRIGDOM, passo: 0.19, compasso: 7, acordes: [0, 0, 1, 0, 6, 1], eco: 0.8, camadas: [
+  4: { nome: 'O Encharcado', raiz: 41, modo: FRIGDOM, passo: 0.19, compasso: 7, acordes: [0, 0, 1, 0, 6, 1], eco: 0.8, camadas: [
     { inst: 'metal', vol: 0.05, notas: '0 _ 0 1 _ 0 .', acorde: true, oitava: -1 },
     { inst: 'drone', vol: 0.05, notas: '0 _ _ _ _ _ _', acorde: true },
     { inst: 'gota', vol: 0.06, ritmo: '. x . . . . . . . . x . . .' },

@@ -126,17 +126,14 @@ export function peliculaDoAbismo(g: CanvasRenderingContext2D, w: object, t: numb
   g.globalAlpha = k; g.globalCompositeOperation = 'source-over'; borda(g, 'rgba(14,4,26,', 0.55 + r * 0.15); g.restore();
 }
 
-// Viúva: o céu do fim de tarde vira sangue e o sol vira um eclipse que olha para você.
-export function ceuMorto(w: object, b: any, t: number, fx: number) {
+// Viúva: o céu do fim de tarde vira sangue; o sol fica onde está, meio cortado pelo horizonte, e só perde a cor: fica pálido como sal.
+export function ceuMorto(w: object, b: any, t: number, _fx: number) {
   const k = sobe(desde(w, t) / 3);
   for (let y = 0; y < 85; y++) for (let x = 0; x < 320; x++) {
-    const i = y * 320 + x; if (b.m[i] !== M.aurora && b.m[i] !== M.hot) continue;
-    if (H(x >> 2, y >> 2, 11) * 0.3 + (84 - y) / 84 * 0.7 < k * 1.2) { b.m[i] = M.sangue; b.b[i] = -1.6 + y / 84 * 2.4 + Math.sin(x * 0.03 + Math.sin(y * 0.15) * 1.6 + t * 0.25) * Math.sin(y * 0.22) * 0.5; } // céu cor de sangue, mais claro no horizonte
+    const i = y * 320 + x, m = b.m[i]; if (m !== M.aurora && m !== M.hot) continue;
+    const vira = H(x >> 2, y >> 2, 11) * 0.3 + (84 - y) / 84 * 0.7 < k * 1.2;
+    if (!vira) continue;
+    if (m === M.hot) { b.m[i] = M.bone; b.b[i] = 1.1 + (y - 65) / 17 * 0.9 + (H(x, y, 12) > 0.8 ? -0.5 : 0); continue; } // o sol, sem brilho, cor de osso
+    b.m[i] = M.sangue; b.b[i] = -1.6 + y / 84 * 2.4 + Math.sin(x * 0.03 + Math.sin(y * 0.15) * 1.6 + t * 0.25) * Math.sin(y * 0.22) * 0.5; // céu cor de sangue, mais claro no horizonte
   }
-  if (k < 0.3) return;
-  const a = sobe((k - 0.3) / 0.7), sx = 96, sy = 72;
-  for (let r = 19; r < 26; r++) for (let q = 0; q < 6.28; q += 0.05) if (H(q * 40 | 0, r, Math.floor(t * 6)) < a * (1 - (r - 19) / 8)) b.p(sx + Math.cos(q) * r, sy + Math.sin(q) * r, 'sangue', 2.2 - (r - 19) * 0.25); // coroa que treme
-  b.ell(sx, sy, 18, 18, 'ink'); for (let q = 0; q < 6.28; q += 0.04) b.p(sx + Math.cos(q) * 18, sy + Math.sin(q) * 18, 'sal', 1.4);
-  const abre = sobe(Math.sin(t * 0.7) * 3 + 2) * a, olha = Math.max(-1, Math.min(1, (fx - sx) / 120)) * 5;
-  if (abre > 0.1) { b.ell(sx + olha * 0.3, sy, 10, 4 * abre, 'sal', 0.9); b.rect(sx + olha - 0.5, sy - 4 * abre, 2, 8 * abre, 'ink'); b.p(sx + olha + 1, sy - 1, 'sangue', 2); }
 }

@@ -17,27 +17,27 @@ describe('mini-chefes', () => {
     }
   });
   it('a morte própria corre inteira e só então a peça cai no chão', () => {
-    const { m, q } = so('contramestre', 200); mata(m, q);
+    const { m, q } = so('lavadeira', 200, 'aqueduto'); mata(m, q);
     roda(m, MORTE_MINI * 0.9); expect(m.premios).toEqual([]);
-    roda(m, MORTE_MINI * 0.2); expect(m.premios.map(p => p.item)).toEqual(['apito']);
+    roda(m, MORTE_MINI * 0.2); expect(m.premios.map(p => p.item)).toEqual(['lencol']);
   });
   it('pegar a peça a põe na bolsa; matar de novo não dá outra', () => {
-    const { m, q } = so('contramestre', 30); mata(m, q); roda(m, MORTE_MINI + 0.1);
+    const { m, q } = so('lavadeira', 30, 'aqueduto'); mata(m, q); roda(m, MORTE_MINI + 0.1);
     m.f.x = m.premios[0].x; m.f.y = m.premios[0].y; roda(m, 0.1, { ...N, abrir: true });
-    expect(m.mochila.tem).toContain('apito'); expect(m.mochila.pegou).toContain('doca-mini');
-    const b = new Bairro('doca'); b.equipa([], m.mochila); const r = b.bichos.find(o => o.tipo === 'contramestre')!; mata(b, r); roda(b, MORTE_MINI + 0.1);
-    expect(b.premios.some(p => p.de === 'doca-mini')).toBe(false);
+    expect(m.mochila.tem).toContain('lencol'); expect(m.mochila.pegou).toContain('aqueduto-mini');
+    const b = new Bairro('aqueduto'); b.equipa([], m.mochila); const r = b.bichos.find(o => o.tipo === 'lavadeira')!; mata(b, r); roda(b, MORTE_MINI + 0.1);
+    expect(b.premios.some(p => p.de === 'aqueduto-mini')).toBe(false);
   });
   it('o golpe pesado dá tempo de sair', () => {
-    const { m, q } = so('peixeiro', 30); q.estado = 'prepara'; q.t = 99; const antes = m.f.chama;
+    const { m, q } = so('lavadeira', 30, 'aqueduto'); q.estado = 'prepara'; q.t = 99; const antes = m.f.chama;
     roda(m, 0.05); expect(q.estado).toBe('golpe'); expect(m.f.chama).toBe(antes);
     roda(m, 0.2); expect(m.f.chama).toBeLessThan(antes);
   });
   it('as peças dos mini-chefes mudam os efeitos', () => {
     const p = novaMochila(), sem = efeitos(p, 'arpao', []);
-    const com = (a: Mini) => efeitos(p, 'arpao', [MINI[a].deixa]);
-    expect(com('peixeiro').dano).toBeGreaterThan(sem.dano); expect(com('contramestre').visto).toBeLessThan(sem.visto);
-    expect(com('lavadeira').sofre).toBeLessThan(sem.sofre); expect(com('moleiro').dor).toBeLessThan(sem.dor); expect(com('maeCoral').luz).toBeGreaterThan(sem.luz);
+    const com = (a: 'peixeiro' | 'lavadeira') => efeitos(p, 'arpao', [MINI[a].deixa as 'cutelo' | 'lencol']);
+    expect(com('peixeiro').dano).toBeGreaterThan(sem.dano);
+    expect(com('lavadeira').sofre).toBeLessThan(sem.sofre);
   });
 });
 

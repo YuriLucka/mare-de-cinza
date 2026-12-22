@@ -37,7 +37,7 @@ export class FimDoMundo extends Mundo {
   constructor() {
     super();
     this.redeiros = []; this.arca = { x: -200, y: -200, aberta: true };
-    Object.assign(this.f, { x: 120, y: 142, temRede: true, frascos: 5 });
+    Object.assign(this.f, { x: 120, y: 142, frascos: 5 });
     this.msg = 'O mar era a tranca, e ele acordou. Corte três tentáculos para ele baixar a cabeça.';
   }
   private novaGarra(casa: 1 | -1): Garra { return { x: 160 + casa * 92, y: 96, lado: 0 as Lado, vida: CHEIA, impacto: 0, flash: 0, raio: 18, pesado: true, estado: 'longe', t: 0, altura: R.garra.altura, casa, atraso: 0 }; }

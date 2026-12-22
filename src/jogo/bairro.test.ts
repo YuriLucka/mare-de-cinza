@@ -52,8 +52,8 @@ describe('bairros', () => {
     m.f.x = p.x - 70; m.passo(N, DT); expect(m.coberta).toBe(false); expect(m.visivel(p)).toBe(false);
   });
   it('toda peça do jogo está em algum esconderijo, uma única vez', () => {
-    const achados = Object.values(BAIRROS).flatMap(b => [...b.esconde.map(e => e[2] as string), ...b.travas.map(t => t.premio as string)].filter(p => p in PECAS || ['dente', 'no', 'mudo', 'vidro'].includes(p))), pecas = (Object.keys(PECAS) as Peca[]).filter(p => !DE_INICIO.includes(p));
-    expect(new Set(achados).size).toBe(achados.length); for (const p of [...pecas, 'dente', 'no', 'mudo', 'vidro']) expect(achados).toContain(p);
+    const achados = Object.values(BAIRROS).flatMap(b => [...b.esconde.map(e => e[2] as string), ...b.travas.map(t => t.premio as string)].filter(p => p in PECAS || p === 'dente')), pecas = (Object.keys(PECAS) as Peca[]).filter(p => !DE_INICIO.includes(p));
+    expect(new Set(achados).size).toBe(achados.length); for (const p of [...pecas, 'dente']) expect(achados).toContain(p);
   });
 });
 

@@ -14,23 +14,24 @@ function refaz(b, f, cada) {
 
 // ---------- Rua do porto ----------
 /** Arpoador: estivador de oleado que lança um arpão preso a uma corda e puxa de volta. */
-function arpoador(b, t, e, k) {
+function arpoador(b, t, e, k) { // baleeiro de capuz: no buraco do capuz só dois olhos; colar de dentes de baleia e a corda no ombro
   const anda = e === 'persegue' ? Math.sin(t * 6) * 2 : 0, puxa = e === 'prepara' ? k : 0, lanca = e === 'golpe', tonto = e === 'atordoado', s = Math.sin(t * 2);
-  b.line(-3, -12, -5 + anda, 0, 3, 'cloth', -.3); b.line(3, -12, 4 - anda, 0, 3, 'cloth', -.6); b.rect(-7 + anda, -1, 4, 1, 'ink'); b.rect(2 - anda, -1, 4, 1, 'ink');
-  b.poly([[-9, -9], [9, -9], [7, -29], [3, -35], [-4, -35], [-8, -27]], 'cloth', (x, y) => .6 - x * .06 + ((Math.round(x * 3 + y) + 99) % 7 === 0 ? -.8 : 0));
-  for (let i = -8; i < 9; i += 3) b.line(i, -9, i + H(i + 30) * 2 - 1, -6, 1, 'cloth', -.6);
-  for (let a = 0; a < 6.28; a += .35) b.p(4 + Math.cos(a) * 4.5, -25 + Math.sin(a) * 3, 'wood', 1.4 + Math.sin(a * 3) * .4); // a corda no ombro
+  b.line(-3, -12, -5 + anda, -2, 3, 'cloth', -.4); b.line(3, -12, 4 - anda, -2, 3, 'cloth', -.8); b.rect(-8 + anda, -2, 5, 2, 'wood', -.3); b.rect(2 - anda, -2, 5, 2, 'wood', -.7);
+  b.poly([[-9, -9], [9, -9], [7, -29], [3, -35], [-4, -35], [-8, -27]], 'cloth', (x, y) => .5 - x * .07 + ((Math.round(x * 3 + y) + 99) % 7 === 0 ? -.9 : 0));
+  for (const [x, y, w, h] of [[2, -20, 4, 4], [-6, -14, 3, 3]]) { b.rect(x, y, w, h, 'cloth', .2); b.p(x, y, 'bone', .6); b.p(x + w - 1, y + h - 1, 'bone', .4); } // remendos
+  for (let i = -8; i < 9; i += 3) b.line(i, -9, i + H(i + 30) * 2 - 1, -6, 1, 'cloth', -.7);
+  b.line(-7, -30, 6, -12, 1, 'wood', .8); for (let i = 0; i < 4; i++) { const u = i / 3; b.line(-6 + u * 11, -28 + u * 15, -7 + u * 11, -25 + u * 15, 1, 'stone', 1.6); } // bandoleira de ganchos
+  for (let a = 0; a < 6.28; a += .3) b.p(4 + Math.cos(a) * 4.5, -25 + Math.sin(a) * 3, 'wood', 1.4 + Math.sin(a * 3) * .5); // a corda no ombro
   const hy = -40 + s * .4 + (tonto ? 2 : 0);
-  b.poly([[-7, hy + 6], [-7, hy - 3], [-1, hy - 7], [6, hy - 3], [6, hy + 6]], 'cloth', .9); b.ell(-3, hy + 1, 3.5, 3.5, 'ink');
-  if (!tonto) { b.p(-5, hy, 'eye'); b.p(-2, hy, 'eye'); } else { b.p(-5, hy, 'bone', 1); b.p(-2, hy + 1, 'bone', 1); }
+  b.poly([[-8, hy + 6], [-8, hy - 3], [-1, hy - 8], [7, hy - 3], [7, hy + 6]], 'cloth', x => 1 - x * .08); b.line(-1, hy - 8, 6, hy + 5, 1, 'cloth', -.6); // costura do capuz
+  b.ell(-3, hy + 1, 3.8, 3.8, 'ink');
+  if (!tonto) { b.p(-5, hy, 'eye', 2); b.p(-2, hy, 'eye', 2); b.p(-5, hy + 1, 'eye', -.5); } else { b.p(-5, hy, 'bone', 1); b.p(-2, hy + 1, 'bone', 1); }
+  for (let i = 0; i < 5; i++) { const x = -6 + i * 2.4; b.line(x, hy + 6, x - .5, hy + 9 - Math.abs(i - 2) * .6, 1, 'bone', 1.6); } // colar de dentes
   const mx = lanca ? -14 : 1 + puxa * 6, my = -27 - puxa * 3;
-  b.line(5, -29, 9, -18, 3, 'cloth', -.2); b.line(-5, -29, mx, my, 3, 'cloth', .4); b.ell(mx, my, 1.7, 1.7, 'flesh', .8);
-  if (lanca) { // o arpão voou: só a corda esticada até a ponta
-    const x0 = -64; b.line(mx, my, x0 + 6, my - 1, 1, 'wood', 1.4); b.line(x0 + 4, my - 1, x0 + 16, my - 1, 1, 'wood', 1.8); b.poly([[x0, my - 1], [x0 + 6, my - 4], [x0 + 4, my - 1], [x0 + 6, my + 2]], 'bronze', 2);
-  } else {
-    const x0 = mx - 20 + puxa * 8; b.line(x0 + 4, my - 1, x0 + 32, my - 1, 1, 'wood', 1.6); b.poly([[x0, my - 1], [x0 + 6, my - 4], [x0 + 4, my - 1], [x0 + 6, my + 2]], 'bronze', puxa > .5 ? 2.6 : 1.8);
-    if (puxa > .6) b.p(x0 - 1, my - 1, 'hot');
-  }
+  b.line(5, -29, 9, -18, 3, 'cloth', -.3); b.line(-5, -29, mx, my, 3, 'cloth', .5); b.ell(mx, my, 1.8, 1.8, 'flesh', .5); b.p(mx - 1, my, 'flesh', -.6);
+  const ponta = (x0, y, br) => { b.poly([[x0, y], [x0 + 7, y - 4], [x0 + 5, y], [x0 + 7, y + 3]], 'bronze', br); b.p(x0 + 6, y - 3, 'stone', 2); b.line(x0 + 3, y - 2, x0 + 5, y - 5, 1, 'stone', 1.4); };
+  if (lanca) { const x0 = -64; b.line(mx, my, x0 + 6, my - 1, 1, 'wood', 1.4); b.line(x0 + 4, my - 1, x0 + 16, my - 1, 1, 'wood', 1.8); ponta(x0, my - 1, 2); }
+  else { const x0 = mx - 20 + puxa * 8; b.line(x0 + 4, my - 1, x0 + 32, my - 1, 1, 'wood', 1.6); for (const x of [x0 + 12, x0 + 22]) b.p(x, my - 1, 'rust', 1.6); ponta(x0, my - 1, puxa > .5 ? 2.6 : 1.8); if (puxa > .6) b.p(x0 - 1, my - 1, 'hot'); }
 }
 
 /** O Peixeiro: gordo de avental manchado, cabeça de peixe e um cutelo. */
@@ -78,20 +79,24 @@ function cutelo(b, a = 1) {
 
 // ---------- Doca seca ----------
 /** Calafate: curvado, com um balde de piche fervendo; joga o piche em arco. */
-function calafate(b, t, e, k) {
+function calafate(b, t, e, k) { // calafate da doca: avental duro de piche, metade do rosto queimada, balde fervendo
   const anda = e === 'persegue' ? Math.sin(t * 7) * 2 : 0, puxa = e === 'prepara' ? k : 0, joga = e === 'golpe', tonto = e === 'atordoado';
-  b.line(-3, -10, -6 + anda, 0, 3, 'cloth', -.8); b.line(3, -10, 5 - anda, 0, 3, 'cloth', -1);
+  b.line(-3, -10, -6 + anda, -1, 3, 'cloth', -.8); b.line(3, -10, 5 - anda, -1, 3, 'cloth', -1); b.rect(-9 + anda, -1, 5, 1, 'ink'); b.rect(4 - anda, -1, 5, 1, 'ink');
   b.poly([[-8, -8], [8, -8], [9, -22], [2, -30], [-7, -26]], 'cloth', (x, y) => -.1 - x * .05 + (H(x | 0, y | 0, 9) > .8 ? -.9 : 0));
-  for (let i = 0; i < 10; i++) b.p(-7 + H(i, 11) * 14, -24 + H(i, 12) * 14, 'oil', -.2); // respingos de piche
+  b.poly([[-7, -6], [5, -6], [4, -24], [-5, -24]], 'ink', (x, y) => Math.sin(x * 1.3 + y * .4) > .8 ? 1.4 : .2); // o avental de piche, brilhante
+  for (let i = 0; i < 4; i++) { const p = (t * 6 + i * 3) % 7; b.line(-5 + i * 3, -6, -5 + i * 3, -5 + p * .6, 1, 'ink', .6); } // escorre
   const hy = -31 + Math.sin(t * 2) * .5 + (tonto ? 2 : 0);
-  b.ell(-5, hy, 4.5, 4.5, 'flesh', .3); b.poly([[-11, hy - 2], [1, hy - 4], [0, hy - 7], [-8, hy - 7]], 'oil', .5); b.rect(-12, hy - 2, 6, 1, 'oil', .2);
-  b.p(-8, hy, tonto ? 'ink' : 'eye'); b.line(-9, hy + 3, -6, hy + 3, 1, 'oil', -.5);
+  b.ell(-5, hy, 4.5, 4.8, 'flesh', .3); b.ell(-3, hy + 1, 3, 3.4, 'sangue', -.6); for (let i = 0; i < 5; i++) b.p(-4 + H(i, 3) * 4, hy - 1 + H(i, 4) * 4, 'ember', -.2); // a queimadura
+  b.poly([[-11, hy - 2], [1, hy - 4], [0, hy - 7], [-8, hy - 7]], 'rust', .3); b.line(1, hy - 4, 4, hy - 1, 1, 'rust', -.2); // lenço
+  b.ell(-8, hy, 1.2, 1.2, 'ink'); b.p(-8, hy, tonto ? 'ink' : 'eye', 1.6); b.p(-4, hy, 'nacar', 1); // um olho bom, outro branco
+  b.line(-9, hy + 3, -6, hy + 3, 1, 'ink'); b.p(-8, hy + 3, 'bone', 1.4);
   const bx = joga ? -16 : 8 + puxa * 4, by = joga ? -30 : -14 - puxa * 14;
-  b.line(-2, -24, bx, by - 4, 3, 'cloth', .2);
-  b.poly([[bx - 5, by - 6], [bx + 5, by - 6], [bx + 4, by + 3], [bx - 4, by + 3]], 'rust', .7); b.line(bx - 5, by - 6, bx + 5, by - 6, 1, 'rust', 1.6);
-  b.ell(bx, by - 6, 4, 1.3, joga ? 'ink' : 'oil', 1); if (!joga) for (let i = 0; i < 3; i++) { const u = (t * .9 + i / 3) % 1; b.p(bx - 2 + i * 2 + Math.sin(u * 7) * 1.5, by - 8 - u * 12, 'stone', 2.6 - u * 2); }
+  b.line(-2, -24, bx, by - 4, 3, 'cloth', .2); b.line(bx - 1, by - 6, bx - 6, by - 10, 1, 'wood', .8); // e a concha de mexer
+  b.poly([[bx - 5, by - 6], [bx + 5, by - 6], [bx + 4, by + 3], [bx - 4, by + 3]], 'rust', x => .9 - (x - bx) * .12); b.line(bx - 5, by - 6, bx + 5, by - 6, 1, 'rust', 1.8); for (const y of [by - 3, by + 1]) b.line(bx - 4, y, bx + 4, y, 1, 'rust', -.6);
+  for (let i = 0; i < 4; i++) b.line(bx - 4 + i * 2.5, by - 6, bx - 4 + i * 2.5, by - 4 + H(i, 5) * 3, 1, 'ink', .4);
+  b.ell(bx, by - 6, 4, 1.3, 'ink', joga ? 0 : .8); if (!joga) b.p(bx - 1, by - 6, 'ember', 1.2); if (!joga) { for (let i = 0; i < 2; i++) { const u = (t * 2 + i * .5) % 1; b.ell(bx - 1 + i * 2, by - 6.5, .8 + u, .6 + u * .5, 'ink', 1.6 - u); } for (let i = 0; i < 3; i++) { const u = (t * .9 + i / 3) % 1; b.p(bx - 2 + i * 2 + Math.sin(u * 7) * 1.5, by - 8 - u * 12, 'stone', 2.6 - u * 2); } }
   if (puxa > .5) b.p(bx, by - 7, 'hot');
-  if (joga) for (let i = 0; i < 12; i++) { const u = i / 11, x = bx - 6 - u * 46, y = by - 6 - Math.sin(u * 3.1) * 16 + u * 32; b.ell(x, y, 2 - u * .6, 1.6, 'oil', .6); if (i % 3 === 0) b.p(x, y - 1, 'hot'); }
+  if (joga) for (let i = 0; i < 12; i++) { const u = i / 11, x = bx - 6 - u * 46, y = by - 6 - Math.sin(u * 3.1) * 16 + u * 32; b.ell(x, y, 2 - u * .6, 1.6, 'ink', .8); if (i % 3 === 0) b.p(x, y - 1, 'ember', 1.8); }
 }
 
 /** O Contramestre: alto, casaco de oficial podre, barba de algas e uma âncora na corrente. */
@@ -135,14 +140,19 @@ function apito(b, a = 1) { const y = -2 - (1 - a) * 6; b.ell(0, y, 4, 2, 'bronze
 
 // ---------- Aqueduto ----------
 /** Enguia do cano: mora nos ralos; sobe, morde e afunda de novo. */
-function enguia(b, t, e, k) {
+function enguia(b, t, e, k) { // enguia do cano: barriga pálida, linha de pontos que brilham, olho morto e boca de agulhas
   const sobe = e === 'parado' ? 0 : e === 'prepara' ? .35 + k * .65 : e === 'volta' || e === 'atordoado' ? .5 : 1, morde = e === 'golpe';
-  b.ell(0, 0, 9, 3, 'ink'); for (let x = -8; x <= 8; x += 3) b.line(x, -2, x, 2, 1, 'rust', .4); // o ralo
-  if (sobe === 0) { b.p(-3, -1, 'eye'); b.p(1, -1, 'eye'); return; }
+  b.ell(0, 0, 9, 3, 'ink'); b.ell(0, 0, 9, 3, 'rust', -.2); b.ell(0, 0, 7.5, 2.2, 'ink'); for (let x = -7; x <= 7; x += 2.5) b.line(x, -2, x, 2, 1, 'rust', .7); // o ralo
+  if (sobe === 0) { b.p(-3, -1, 'eye', 1.6); b.p(1, -1, 'eye', 1.6); for (let i = 0; i < 2; i++) { const u = (t * 1.5 + i * .5) % 1; b.p(-1 + i * 2, -1 - u * 4, 'water', 2 - u * 2); } return; }
   const h = sobe * 30; let px = 0, py = 0;
-  for (let i = 0; i <= 14; i++) { const u = i / 14, x = Math.sin(t * 5 + u * 5) * 4 * (1 - u * .5) - (morde ? u * u * 16 : 0), y = -u * h; b.ell(x, y, 3.4 - u * .8, 2.4, 'kraken', .4 + (i % 2) * .4); b.p(x + 2, y, 'mar', 1.2); px = x; py = y; }
-  b.ell(px - 2, py - 1, 4.5, 3.5, 'kraken', 1); b.p(px - 4, py - 2, e === 'atordoado' ? 'ink' : 'eye');
-  const ab = morde ? 4 : e === 'prepara' ? k * 3 : 1; b.poly([[px - 6, py], [px - 2, py + 1], [px - 6, py + 1 + ab]], 'ink'); for (let i = 0; i < 3; i++) b.p(px - 5 + i, py + 1, 'bone', 2.6);
+  for (let i = 0; i <= 16; i++) { const u = i / 16, x = Math.sin(t * 5 + u * 5) * 4 * (1 - u * .5) - (morde ? u * u * 16 : 0), y = -u * h, r = 3.6 - u * .9;
+    b.ell(x, y, r, 2.4, 'kraken', .3 + (i % 2) * .3); b.p(x + r - 1, y, 'nacar', .8); b.p(x - r + 1, y, 'kraken', -.6); if (i % 2 === 0 && i > 2) b.p(x - 1, y, 'win', 1.2 + Math.sin(t * 3 + i) * .6); px = x; py = y; }
+  b.poly([[px + 2, py + 3], [px + 6, py + 6], [px + 3, py + 8]], 'kraken', -.4); // barbatana
+  b.ell(px - 2, py - 1, 4.8, 3.6, 'kraken', .9); b.ell(px - 1, py + 1.5, 3.2, 1.2, 'kraken', 1.6);
+  for (let i = 0; i < 3; i++) b.line(px + 1 + i, py - 2, px + 1 + i, py + 1, 1, 'ink'); // guelras
+  b.ell(px - 4, py - 2, 1.3, 1.2, 'nacar', .6); b.p(px - 4, py - 2, e === 'atordoado' ? 'ink' : 'eye', e === 'atordoado' ? 0 : -.6);
+  const ab = morde ? 4.5 : e === 'prepara' ? k * 3.5 : 1; b.poly([[px - 7, py], [px - 1, py + 1], [px - 7, py + 1 + ab]], 'ink'); b.p(px - 5, py + 1 + ab * .5, 'sangue', -.5);
+  if (ab > 1.5) for (let i = 0; i < 4; i++) { b.line(px - 6 + i * 1.3, py, px - 6 + i * 1.3, py + 1.5, 1, 'bone', 2.2); b.line(px - 6 + i * 1.3, py + ab, px - 6 + i * 1.3, py + ab - 1, 1, 'bone', 1.8); } // boca fechada não mostra os dentes
   for (let i = 0; i < 4; i++) { const u = (t * 2 + i / 4) % 1; b.p(-6 + i * 4, -u * 6, 'water', 3 - u * 2); }
 }
 
@@ -179,18 +189,23 @@ function lencol(b, a = 1) { for (let i = 0; i <= 9; i++) { const u = i / 9, x = 
 
 // ---------- Estrada do sal ----------
 /** Espantalho de sal: cruz de madeira, trapos e cabeça de saco; pula e atira punhados de sal. */
-function espantalho(b, t, e, k) {
-  const pula = e === 'persegue' ? Math.abs(Math.sin(t * 5)) * 5 : 0, ergue = e === 'prepara' ? k : 0, joga = e === 'golpe', tonto = e === 'atordoado', y0 = -pula;
-  b.line(0, y0, 0, y0 - 40, 2, 'wood', .6);
-  b.poly([[-7, y0 - 10], [7, y0 - 10], [6, y0 - 30], [-6, y0 - 30]], 'cloth', (x, y) => .2 + (H(x | 0, y | 0, 24) > .75 ? -1 : 0));
-  for (let i = -6; i < 7; i += 2) b.line(i, y0 - 10, i + H(i, 25) * 2 - 1, y0 - 4 - H(i, 26) * 4, 1, 'cloth', -.4);
+function espantalho(b, t, e, k) { // espantalho de sal: cruz de madeira, trapos, chapéu torto e cabeça de saco costurada, com brasa nos furos
+  const pula = e === 'persegue' ? Math.abs(Math.sin(t * 5)) * 5 : 0, ergue = e === 'prepara' ? k : 0, joga = e === 'golpe', tonto = e === 'atordoado', y0 = -pula, br = tonto ? 'ink' : ergue > .5 ? 'hot' : 'ember';
+  b.line(0, y0, 0, y0 - 40, 3, 'wood', .4); b.line(0, y0, 0, y0 - 40, 1, 'wood', -.6); for (const y of [-14, -26]) b.p(1, y0 + y, 'stone', 1.6); // estaca com pregos
+  b.poly([[-7, y0 - 10], [7, y0 - 10], [6, y0 - 30], [-6, y0 - 30]], 'cloth', (x, y) => .2 - x * .05 + (H(x | 0, y | 0, 24) > .75 ? -1 : 0)); b.rect(-3, y0 - 24, 4, 5, 'mud', .4); b.p(-3, y0 - 24, 'bone', 1); // remendo
+  b.line(-7, y0 - 16, 7, y0 - 15, 1, 'wood', 1); // cinto de corda
+  for (let i = -6; i < 7; i += 2) b.line(i, y0 - 10, i + H(i, 25) * 2 - 1 + Math.sin(t * 4 + i) * .8, y0 - 3 - H(i, 26) * 4, 1, 'cloth', -.5);
+  for (let i = 0; i < 4; i++) b.line(-5 + i * 3, y0 - 10, -6 + i * 3.4, y0 - 6, 1, 'mud', 1.4); // palha escapando
   const ba = joga ? -.8 : ergue * -1.2, l1 = [-16, y0 - 28 + ba * 10], l2 = [16, y0 - 28 - ba * 4];
   b.line(-2, y0 - 28, ...l1, 2, 'wood', 1); b.line(2, y0 - 28, ...l2, 2, 'wood', .6);
-  for (const [x, y] of [l1, l2]) for (let i = 0; i < 4; i++) b.line(x, y, x + (i - 1.5) * 1.5, y + 4 + H(i, x | 0) * 3, 1, 'mud', 1.4); // palha
+  for (const [x, y] of [l1, l2]) for (let i = 0; i < 5; i++) b.line(x, y, x + (i - 2) * 1.5, y + 4 + H(i, x | 0) * 4, 1, 'mud', 1.5 - i * .1); // palha
+  for (const [x, y] of [l1, l2]) b.line(x * .6, y - 1, x * .6 + 1, y + 6 + Math.sin(t * 3 + x) * 1.5, 2, 'cloth', -.4); // trapos nas mangas
   const hy = y0 - 37 + (tonto ? 3 : 0);
-  b.ell(-1, hy, 6, 6, 'sal', .4); b.line(-7, hy - 3, 5, hy - 4, 1, 'mud', .8);
-  for (let x = -6; x <= 4; x += 2) b.p(x, hy + 4, 'ink'); // a boca costurada
-  b.p(-4, hy - 1, tonto ? 'ink' : ergue > .5 ? 'hot' : 'ember'); b.p(1, hy - 1, tonto ? 'ink' : ergue > .5 ? 'hot' : 'ember');
+  b.ell(-1, hy, 6.5, 6.5, 'mud', .7); for (let i = 0; i < 6; i++) b.p(-5 + H(i, 31) * 8, hy - 4 + H(i, 32) * 8, 'mud', -.4); // saco de estopa
+  for (const [x, y] of [[-4, hy - 1], [1, hy - 1]]) { b.ell(x, y, 1.6, 1.6, 'ink'); b.p(x, y, br, 2); b.line(x - 2, y - 2, x + 2, y + 2, 1, 'bone', -.2); } // olhos de furo, costurados em X
+  for (let x = -6; x <= 4; x += 2) { b.p(x, hy + 4 - (Math.abs(x + 1) < 3 ? 1 : 0), 'ink'); b.p(x, hy + 3, 'bone', .4); } // sorriso costurado
+  b.line(-1, hy + 6, -1, hy + 8, 1, 'wood', .6);
+  b.poly([[-10, hy - 4], [8, hy - 6], [5, hy - 8], [-7, hy - 7]], 'cloth', -.3); b.poly([[-5, hy - 7], [3, hy - 8], [1, hy - 14], [-4, hy - 13]], 'cloth', .1); b.line(-5, hy - 8, 3, hy - 9, 1, 'rust', .4); // chapéu torto
   if (ergue > 0) for (let i = 0; i < 6; i++) b.p(l1[0] + (H(i, 27) - .5) * 4, l1[1] - 2 - H(i, 28) * 3, 'sal', 2.6);
   if (joga) for (let i = 0; i < 26; i++) { const u = H(i, 29), x = l1[0] - 4 - u * 40, y = l1[1] + (H(i, 30) - .5) * 12 * u; b.p(x, y, 'sal', 3 - u); }
 }
@@ -233,20 +248,22 @@ function moPartida(b) { b.poly([[-26, 0], [-20, -12], [-12, -15], [-10, 0]], 'st
 
 // ---------- Fundo do mar ----------
 /** Pescador abissal: peixe que anda, com uma isca acesa na testa; a luz chama e a boca morde. */
-function abissal(b, t, e, k) {
+function abissal(b, t, e, k) { // pescador abissal: peixe de pernas humanas, pele cheia de pontos de luz, dentes de vidro e a isca acesa
   const anda = e === 'persegue' ? Math.sin(t * 6) * 2 : 0, abre = e === 'prepara' ? k : e === 'golpe' ? 1 : .15, tonto = e === 'atordoado';
-  b.line(-3, -8, -5 + anda, 0, 3, 'abismo', 0); b.line(5, -8, 6 - anda, 0, 3, 'abismo', -.3);
-  b.ell(2, -18, 13, 11, 'abismo', .8); for (let i = 0; i < 16; i++) b.p(-6 + H(i, 7) * 18, -26 + H(i, 8) * 16, 'abismo', -.2);
-  b.poly([[13, -22], [22, -30], [20, -14]], 'abismo', -.2); b.poly([[4, -29], [10, -34], [12, -26]], 'abismo', .2);
-  // a boca enorme, cheia de dentes finos
+  b.line(-3, -9, -5 + anda, -1, 3, 'afogado', -.3); b.line(5, -9, 6 - anda, -1, 3, 'afogado', -.7); b.rect(-8 + anda, -1, 4, 1, 'afogado', 0); b.rect(5 - anda, -1, 4, 1, 'afogado', -.4); // pernas de gente
+  b.ell(2, -18, 13, 11, 'abismo', .9); b.ell(1, -13, 10, 5, 'abismo', 1.6); // corpo e papo
+  for (let i = 0; i < 22; i++) { const x = -6 + H(i, 7) * 18, y = -27 + H(i, 8) * 16; b.p(x, y, 'abismo', -.4); if (i % 4 === 0) b.p(x + 1, y, 'win', 1 + Math.sin(t * 2 + i) * .8); } // pele e pontos de luz
+  for (let i = 0; i < 5; i++) b.line(13, -22 + i * 2, 21 - Math.abs(i - 2), -30 + i * 4, 1, 'abismo', .5 - i * .1); b.poly([[13, -22], [22, -30], [20, -14]], 'abismo', -.4); // cauda com raios
+  b.poly([[4, -29], [10, -35], [12, -26]], 'abismo', .2); for (let i = 0; i < 3; i++) b.line(5 + i * 2, -29, 8 + i * 1.5, -34 + i, 1, 'bone', .2); // barbatana de espinhos
+  b.poly([[3, -14], [9, -10], [4, -9]], 'abismo', -.2); // nadadeira
   const by = -16, ab = 2 + abre * 9;
-  b.poly([[-12, by - ab * .5], [0, by - 2], [0, by + 2], [-12, by + ab * .5]], 'ink');
-  for (let i = 0; i < 5; i++) { b.line(-11 + i * 2.4, by - ab * .5 + i * .2, -10.5 + i * 2.4, by - ab * .5 + 2.5, 1, 'bone', 2.6); b.line(-11 + i * 2.4, by + ab * .5, -10.5 + i * 2.4, by + ab * .5 - 2.5, 1, 'bone', 2.4); }
-  b.ell(-4, -24, 2, 2, 'nacar', 1); b.p(-4, -24, tonto ? 'ink' : 'eye');
-  // a isca
+  b.poly([[-13, by - ab * .5], [0, by - 2], [0, by + 2], [-13, by + ab * .5]], 'ink'); b.ell(-6, by, 4, ab * .3, 'sangue', -1.2);
+  for (let i = 0; i < 6; i++) { const L = 2.5 + H(i, 3) * 2.5; b.line(-12 + i * 2.1, by - ab * .5 + i * .2, -11.5 + i * 2.1, by - ab * .5 + L, 1, 'nacar', 2.8); b.line(-12 + i * 2.1, by + ab * .5, -11.5 + i * 2.1, by + ab * .5 - L * .8, 1, 'nacar', 2.4); } // dentes de vidro
+  b.ell(-4, -24, 2, 2, 'nacar', 1.2); b.p(-4, -24, tonto ? 'ink' : 'eye', 1); b.p(-5, -25, 'bone', 2.4); // olho pequeno e leitoso
   const ix = -14 - abre * 4 + Math.sin(t * 2) * 2, iy = -36 + Math.cos(t * 2.3) * 2;
-  b.line(-2, -28, -6, -38, 1, 'abismo', .8); b.line(-6, -38, ix, iy, 1, 'abismo', .8);
-  b.ell(ix, iy, 2.4, 2.4, tonto ? 'stone' : abre > .6 ? 'hot' : 'win'); b.p(ix, iy, tonto ? 'stone' : 'fire');
+  b.line(-2, -28, -6, -38, 1, 'abismo', 1); b.line(-6, -38, ix, iy, 1, 'abismo', 1);
+  b.ell(ix, iy, 2.6, 2.6, tonto ? 'stone' : abre > .6 ? 'hot' : 'win', 1); b.p(ix, iy, tonto ? 'stone' : 'fire', 2);
+  if (!tonto) for (let i = 0; i < 3; i++) b.line(ix, iy + 2, ix - 1 + i, iy + 5 + Math.sin(t * 4 + i), 1, 'win', .6); // filamentos da isca
 }
 
 /** A Mãe-coral: uma mulher de coral vermelho, com ovos nos galhos; as crias descem quando ela se ergue. */

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: o medo nas lutas</title>
+<meta name="claude:search" content="Mock de um jogo de ação gótico em pixel art: o grito do chefe na virada da luta, o apagão na segunda metade e o coração do faroleiro que acelera com o perigo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<style>:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 32px/1.1 "Jersey 15",system-ui,sans-serif;color:#f2c94c;margin:44px 0 10px}h3{font:400 24px/1.1 "Jersey 15",system-ui,sans-serif;margin:0 0 6px}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}.cena{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}@media (max-width:820px){.cena{grid-template-columns:1fr}}
+canvas{width:100%;image-rendering:pixelated;display:block;background:#000}ul{margin:0;padding-left:20px;color:#cfc6a4}li{margin:4px 0}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}figure{margin:0}figcaption{margin-top:6px;color:#cfc6a4;font-size:15px}figcaption b{color:#efe4bf}
+button{font:700 16px "Alegreya Sans",system-ui,sans-serif;color:#efe4bf;background:#0d141b;border:1px solid #3a4652;padding:8px 14px;cursor:pointer;margin:0 8px 8px 0}button[aria-pressed=true]{background:#f2c94c;color:#05080c;border-color:#f2c94c}button:focus-visible{outline:2px solid #f2c94c;outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:10px 0}.est{color:#f2c94c;margin-left:6px}.sons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.sons p{margin:0 0 8px;color:#cfc6a4}</style>
+</head>
+<body><main>
+<h1>O medo nas lutas</h1>
+<p class="sub">Tudo aqui é o jogo de verdade. Três coisas novas, nas lutas contra os cinco chefes. Escolha o chefe abaixo. Para ouvir o grito e o coração, ligue o som: o navegador só toca áudio depois de um clique.</p>
+<div class="barra"><button data-chefe="sineira">A Sineira</button><button data-chefe="naufragador">O Naufragador</button><button data-chefe="aguadeiro">O Aguadeiro</button><button data-chefe="viuva">A Viúva do Sal</button><button data-chefe="cthulhu">Cthulhu</button><button id="som" aria-pressed="false">Ouvir</button></div>
+<h2>Os sons</h2>
+<p class="sub">Cada chefe tem o seu grito, composto em camadas: coro de vozes, cordas tremendo, um estrondo grave e o que é próprio de cada um. O apagão tem um som só, igual para todos.</p>
+<div class="barra"><button data-ouve="sineira">Grito da Sineira</button><button data-ouve="naufragador">Grito do Naufragador</button><button data-ouve="aguadeiro">Grito do Aguadeiro</button><button data-ouve="viuva">Grito da Viúva</button><button data-ouve="cthulhu">Grito de Cthulhu</button><button data-ouve="apagao">O apagão</button></div>
+<ul class="sub"><li><strong>Sineira:</strong> o sino racha e desafina, um coro de freiras desce meio tom, e ela grita por cima.</li>
+<li><strong>Naufragador:</strong> uma buzina de nevoeiro, os afogados cantando grave no fundo, a madeira do navio cedendo.</li>
+<li><strong>Aguadeiro:</strong> uma garganta afogada que ruge e borbulha, água correndo, vozes subindo pelos ralos.</li>
+<li><strong>Viúva do Sal:</strong> um lamento agudo e longo que vai caindo, com outra voz atrás, cristais tilintando e vento.</li>
+<li><strong>Cthulhu:</strong> um rugido do fundo da terra, um coro de várias oitavas que afunda junto, e sussurros perto do ouvido.</li>
+<li><strong>Apagão:</strong> a chama é soprada, cai um zumbido grave que não resolve, e alguém sussurra no escuro.</li></ul>
+<h2>O grito da virada</h2>
+<div class="cena"><figure><canvas id="c-grito"></canvas><figcaption>Repete: um instante de luta, o grito, e a segunda metade.</figcaption></figure>
+<ul><li><strong>Quando o chefe chega à metade da vida, a luta congela por 1,5 s.</strong> Hoje, nesse momento, a tela só treme.</li>
+<li><strong>A câmera salta para o rosto dele</strong>, a imagem inverte por um instante, e a tela fica vermelha, granulada e tremendo.</li>
+<li><strong>Ele grita:</strong> cada chefe com o seu som, descritos acima.</li>
+<li>Só acontece uma vez por luta. Nada acerta você enquanto a tela está congelada.</li></ul></div>
+<h2>O apagão</h2>
+<div class="cena"><figure><canvas id="c-apagao"></canvas><figcaption>Repete um apagão inteiro: a luz morre, fica escuro por 3 s e volta.</figcaption></figure>
+<ul><li><strong>Na segunda metade, a luz do lugar morre de tempos em tempos:</strong> a primeira vez 7 s depois do grito, depois a cada 17 s.</li>
+<li><strong>Fica só a sua lanterna, menor,</strong> e os olhos do chefe acesos no escuro.</li>
+<li><strong>Ele continua atacando.</strong> Os avisos de golpe continuam visíveis, porque brilham.</li>
+<li>O coração dispara enquanto está escuro.</li></ul></div>
+<h2>O coração</h2>
+<div class="cena"><figure><canvas id="c-coracao"></canvas><figcaption>O chefe chega perto e se afasta, e a chama cai e volta: <b class="est" id="medo"></b></figcaption></figure>
+<ul><li><strong>Durante toda a luta, o coração do faroleiro bate</strong>, por baixo da música.</li>
+<li><strong>Acelera com o perigo:</strong> uma batida por segundo com o chefe longe; quase três por segundo com ele em cima ou com a chama baixa.</li>
+<li><strong>A borda da tela escurece</strong> com o medo e fecha mais um pouco a cada batida.</li>
+<li>Só nas lutas contra os chefes. Nos bairros, nada muda.</li></ul></div>
+<h2>O sol da Viúva</h2>
+<p class="sub">O sol fica igual do começo ao fim: o mesmo meio sol cortado pelo horizonte, com as listras. Na segunda metade, enquanto o céu vira sangue, só a cor dele muda, de amarelo quente para um branco pálido de osso. Sem globo e sem olho.</p>
+<div class="grade"><figure><canvas id="c-sol1"></canvas><figcaption><b>Primeira metade.</b></figcaption></figure><figure><canvas id="c-sol2"></canvas><figcaption><b>Segunda metade</b>, depois que o céu muda, em 3 s.</figcaption></figure></div>
+</main><script src="pavor.js"></script></body></html>

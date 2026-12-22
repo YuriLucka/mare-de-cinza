@@ -46,7 +46,7 @@ let IM=null,LZ=new Float32Array(160*90);
 // luz calculada em meia resolução; o pontilhado continua por pixel. ls: [x, y, raio, força]
 // feixe: cone no chão {x, y, a: ângulo, w: meia abertura, f: força}
 export function paint(g,b,amb,ls,feixe){const LW=b.w>>1;if(!IM||IM.width!==b.w)IM=g.createImageData(b.w,b.h);if(LZ.length!==LW*90)LZ=new Float32Array(LW*90);const d=IM.data;LZ.fill(amb);
- for(const[a,c,r,p]of ls)for(let y=0;y<90;y++){const dy=(y*2-c)*1.25;if(Math.abs(dy)<r)for(let x=0;x<LW;x++){const dx=x*2-a,q=dx*dx+dy*dy;if(q<r*r)LZ[y*LW+x]+=(1-Math.sqrt(q)/r)*p}}
+ for(const[a,c,r,p]of ls){if(!(r>0)||!p)continue;const y0=Math.max(0,Math.floor((c-r/1.25)/2)),y1=Math.min(90,Math.ceil((c+r/1.25)/2)+1),x0=Math.max(0,Math.floor((a-r)/2)),x1=Math.min(LW,Math.ceil((a+r)/2)+1),r2=r*r;for(let y=y0;y<y1;y++){const dy=(y*2-c)*1.25,o=y*LW;if(Math.abs(dy)<r)for(let x=x0;x<x1;x++){const dx=x*2-a,q=dx*dx+dy*dy;if(q<r2)LZ[o+x]+=(1-Math.sqrt(q)/r)*p}}} // só o quadrado em volta de cada luz
  if(feixe){const{x:X,y:Y,a,w,f}=feixe,c=Math.cos(a),s=Math.sin(a),T=Math.tan(w);for(let y=42;y<90;y++)for(let x=0;x<LW;x++){const dx=x*2-X,dy=(y*2-Y)*1.8,u=dx*c+dy*s;if(u>0){const v=Math.abs(dy*c-dx*s)/(u*T+6);if(v<1)LZ[y*LW+x]+=f*(1-v*v)*(1-u/520)}}}
  // luz forte é comprimida: somar lanternas não apaga o relevo do que está perto
  for(let y=0,i=0;y<b.h;y++)for(let x=0;x<b.w;x++,i++){const z=LZ[(y>>1)*LW+(x>>1)],l=Math.max(0,Math.min(5,Math.floor((z>.66?.66+(z-.66)*.38:z)*5+b.b[i]+BAY[(y&3)*4+(x&3)]*.95+.3))),c=RGB[b.m[i]||1][l];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}

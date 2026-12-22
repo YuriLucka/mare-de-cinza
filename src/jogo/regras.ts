@@ -14,15 +14,15 @@ export const FAROLEIRO = {
   chama: 100, folego: 100, passo: 62,
   folegoPorSeg: 40, esperaFolego: 0.4,
   esquiva: { custo: 22, dura: 0.34, invencivel: 0.24, vel: 175 },
-  // o Colete de rede alonga a esquiva, mas protege menos
-  casacos: { oleado: { dano: 1, esquiva: 1 }, rede: { dano: 1.15, esquiva: 1.35 }, cracas: { dano: 0.8, esquiva: 0.85 } },
+  // a Casaca de cracas protege mais, mas encurta a esquiva
+  casacos: { oleado: { dano: 1, esquiva: 1 }, cracas: { dano: 0.8, esquiva: 0.85 } },
   dor: 0.28, querosene: 34, beber: 0.7, abrirArca: 1.3,
 };
 
 // parte do dano fica recuperável por um tempo; acertar golpes a devolve
 export const REVIDE = { fracao: 0.75, janela: 2.4, perdaPorSeg: 45, porDano: 0.9, bonusTroca: 1.7 };
 
-export type Arma = 'arpao' | 'gancho' | 'remo' | 'ancora' | 'croque' | 'matraca';
+export type Arma = 'arpao' | 'gancho' | 'ancora' | 'matraca';
 export interface Golpe { custo: number; dano: number; alcance: number; prepara: number; ativo: number; volta: number; impacto: number;
   /** todos: acerta todos no alcance; roda: também atrás; vezes: cortes por golpe; fogo: segundos queimando; estrondo: atordoa e faz barulho */
   todos?: boolean; roda?: boolean; vezes?: number; fogo?: number; estrondo?: boolean }
@@ -35,17 +35,9 @@ export const GOLPES: Record<Arma, [Golpe, Golpe]> = {
     { custo: 9, dano: 7, alcance: 29, prepara: 0.07, ativo: 0.06, volta: 0.12, impacto: 6 },
     { custo: 30, dano: 16, alcance: 50, prepara: 0.1, ativo: 0.4, volta: 0.16, impacto: 14 },
   ],
-  remo: [
-    { custo: 20, dano: 13, alcance: 41, prepara: 0.2, ativo: 0.12, volta: 0.25, impacto: 15, todos: true },
-    { custo: 28, dano: 6, alcance: 44, prepara: 0.22, ativo: 0.48, volta: 0.3, impacto: 6, vezes: 4 },
-  ],
   ancora: [
     { custo: 34, dano: 27, alcance: 39, prepara: 0.38, ativo: 0.1, volta: 0.42, impacto: 36, todos: true },
     { custo: 42, dano: 22, alcance: 56, prepara: 0.5, ativo: 0.12, volta: 0.48, impacto: 42, todos: true, roda: true },
-  ],
-  croque: [
-    { custo: 13, dano: 9, alcance: 56, prepara: 0.15, ativo: 0.08, volta: 0.19, impacto: 8 },
-    { custo: 18, dano: 7, alcance: 56, prepara: 0.18, ativo: 0.1, volta: 0.26, impacto: 10, fogo: 4 },
   ],
   matraca: [
     { custo: 18, dano: 15, alcance: 35, prepara: 0.2, ativo: 0.1, volta: 0.23, impacto: 24 },
@@ -55,7 +47,7 @@ export const GOLPES: Record<Arma, [Golpe, Golpe]> = {
 export const TROCA = { custo: 12, dano: 13, alcance: 40, dura: 0.26, acerta: 0.1, janela: 0.35, impacto: 16 };
 export const COSTAS = 1.5;
 export const QUEIMA = 5; // vida por segundo
-export const CINTO = { isca: 3.2, longe: 105, sal: 74, impactoSal: 28, sinal: 6, atadura: 12 };
+export const CINTO = { isca: 3.2, longe: 105, sal: 74, impactoSal: 28, atadura: 12 };
 
 export const REDEIRO = {
   vida: 78, passo: 27, visao: 92, equilibrio: 34, atordoado: 0.95,
@@ -82,7 +74,7 @@ export const SINEIRA = {
 /** Morte de chefe: segundos da animação até a peça ficar no chão; raio para pegar. */
 export const MORTE = { dura: 3.4, raio: 24 };
 // quanto a peça certa engana o sentido de cada chefe (multiplica o alcance; o óleo de peixe fede)
-export const PREPARO = { feltro: 0.35, capuz: 0.8, mudo: 0.7, cega: 0.45, chumbo: 0.3, peixe: 1.6, ambar: 0.4, lente: 0.55 };
+export const PREPARO = { feltro: 0.35, cega: 0.45, chumbo: 0.3, peixe: 1.6, ambar: 0.4, lente: 0.55 };
 // quanto cada ação se faz ouvir
 export const BARULHO = { passo: 0.4, ataque: 0.55, acerto: 0.7, esquiva: 0.9, querosene: 0.3 };
 
@@ -154,3 +146,12 @@ export const HABILIDADE = {
 
 /** Quanto a tela para quando um golpe acerta, em segundos: leve, pesado (âncora, remo ou pelas costas) e o que mata. */
 export const IMPACTO = { leve: 0.05, pesado: 0.09, morte: 0.12 };
+
+/** O medo nas lutas contra os chefes. coracao: intervalo entre batidas em segundos, calmo e no pior momento; perto: a que distância o chefe já assusta.
+ *  apagao: na segunda metade a luz morre (primeiro: espera depois da virada; cada: de quanto em quanto; dura: quanto fica escuro; entra: quanto leva para apagar e voltar).
+ *  grito: quanto a luta congela na virada, com o rosto do chefe em close. */
+export const PAVOR = {
+  coracao: { calmo: 1.05, nervoso: 0.36, perto: 150 },
+  apagao: { primeiro: 7, cada: 17, dura: 3.2, entra: 0.45 },
+  grito: 1.5,
+};

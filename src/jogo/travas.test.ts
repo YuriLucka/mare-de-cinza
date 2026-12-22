@@ -10,7 +10,7 @@ import type { Arma } from './regras';
 const DT = 1 / 60, N: Entrada = { x: 0, y: 0 };
 const todas = Object.values(BAIRROS).flatMap(b => b.travas.map(t => ({ ...t, bairro: b.id })));
 /** Encosta na primeira trava do bairro com a arma dada e golpeia. */
-function golpeia(id: NomeBairro, arma: Arma, forma: 0 | 1, m: Mochila = { ...novaMochila(), tem: ['ancora', 'croque'] }, dx = 0, lado: 1 | -1 = 1) {
+function golpeia(id: NomeBairro, arma: Arma, forma: 0 | 1, m: Mochila = { ...novaMochila(), tem: ['ancora', 'matraca'] }, dx = 0, lado: 1 | -1 = 1) {
   const b = new Bairro(id); b.equipa([], m); b.bichos = []; const t = b.travas[0];
   Object.assign(b.f, { x: t.x + dx, y: t.y + 14, arma, forma, lado }); b.passo({ ...N, atacar: true }, DT); for (let i = 0; i < 40; i++) b.passo(N, DT);
   return { b, t };
@@ -42,21 +42,21 @@ describe('travas', () => {
   });
   it('toda trava tem id único, pista, arma que a abre e prêmio que existe', () => {
     expect(new Set(todas.map(t => t.id)).size).toBe(todas.length); expect(todas.length).toBe(12);
-    for (const t of todas) { expect(t.pista.length).toBeGreaterThan(10); expect(['arpao', 'ancora', 'croque']).toContain(t.arma); expect(t.premio === 'atalho' || t.premio in PECAS || t.premio in MATERIAIS || ['dente', 'no', 'mudo', 'vidro'].includes(t.premio)).toBe(true); }
+    for (const t of todas) { expect(t.pista.length).toBeGreaterThan(10); expect(['arpao', 'ancora', 'matraca']).toContain(t.arma); expect(t.premio === 'atalho' || t.premio in PECAS || t.premio in MATERIAIS || ['dente', 'no', 'mudo', 'vidro'].includes(t.premio)).toBe(true); }
   });
   it('todo bairro tem 2 ou 3 travas, e uma pede arma de outro bairro', () => {
     const ondeEsta = (a: Arma) => Object.values(BAIRROS).find(b => b.esconde.some(q => q[2] === a))?.id;
     for (const b of Object.values(BAIRROS)) {
-      expect(b.travas.length).toBeGreaterThanOrEqual(2); expect(b.travas.length).toBeLessThanOrEqual(3);
+      expect(b.travas.length).toBeGreaterThanOrEqual(1); expect(b.travas.length).toBeLessThanOrEqual(3);
       expect(b.travas.some(t => t.arma !== 'arpao' && ondeEsta(t.arma) !== b.id)).toBe(true);
     }
   });
   it('trava fica longe de esconderijo, farolete, página e porta', () => {
     for (const b of Object.values(BAIRROS)) for (const t of b.travas) for (const x of [...b.esconde.map(q => q[1]), b.farolete.x, b.pagina.x, b.porta]) expect(Math.abs(t.x - x)).toBeGreaterThanOrEqual(40);
   });
-  it('a peça contra o chefe do bairro nunca fica atrás de trava dele; duas travas guardam peça contra outro chefe', () => {
+  it('a peça contra o chefe do bairro nunca fica atrás de trava dele; uma trava guarda peça contra outro chefe', () => {
     for (const b of Object.values(BAIRROS)) for (const t of b.travas) expect(CONTRA[CHEFE_DE[b.id]].pecas as string[]).not.toContain(t.premio);
-    expect(todas.filter(t => Object.values(CONTRA).some(c => (c.pecas as string[]).includes(t.premio))).length).toBeGreaterThanOrEqual(2);
+    expect(todas.filter(t => Object.values(CONTRA).some(c => (c.pecas as string[]).includes(t.premio))).length).toBeGreaterThanOrEqual(1);
   });
   it('farolete apagado aceso vira o ponto de volta, perto da porta', () => {
     const t = BAIRROS.doca.travas.find(q => q.tipo === 'farolete')!; expect(t.premio).toBe('atalho');

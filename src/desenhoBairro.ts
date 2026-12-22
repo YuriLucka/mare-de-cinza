@@ -39,7 +39,7 @@ export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[
     if (perto(D.porta)) { coisas.push([0, () => b.spr(D.porta, 88, T.porta(w.portaAberta), { grande: true })]); if (w.portaAberta) luzes.push([D.porta, 66, 50 + Math.sin(t * 4) * 3, T.luzPorta]); }
     const q = D.farolete; if (perto(q.x, 120)) { coisas.push([q.y, () => { b.shade(q.x + 3, q.y + 1, 22, 5); b.spr(q.x, q.y, (z: any) => farolete(z, w.aceso, t)); }]); if (w.aceso) luzes.push([q.x, q.y - 48, 110 + Math.sin(t * 6) * 3, 0.7]); }
   }
-  const vidro = w.amuletos.includes('vidro');
+  const vidro = false;
   if (!w.lida && perto(D.pagina.x)) { const { x, y } = D.pagina; luzes.push([x, y - 6, vidro ? 60 : 26, vidro ? 0.7 : 0.4]); coisas.push([y, () => { b.shade(x, y, 8, 2); b.spr(x, y - 8 + Math.round(Math.sin(t * 2.5)), ITENS.pagina); }]); }
   for (const p of w.premios) if (perto(p.x)) brilhoDoPremio(b, coisas, luzes, p.x, p.y, t); // prêmio no chão: luz e poeira dourada
   for (const p of w.pontos) {

@@ -18,7 +18,7 @@ export interface Faroleiro {
   chama: number; recuperavel: number; janela: number; folego: number; cansaco: number;
   arma: Arma; forma: 0 | 1; golpe: Golpe | null; acertou: boolean; seq: number; desdeAtaque: number;
   dx: number; dy: number; andando: boolean; salto: { de: number; para: number } | null; corrente: number; arrasto: number | null;
-  casaco: Casaco; temRede: boolean; frascos: number; cortes: number;
+  casaco: Casaco; frascos: number; cortes: number;
 }
 /** O que pode ser golpeado. Pesado não é puxado pela corrente: puxa você. */
 export interface Alvo { x: number; y: number; lado: Lado; vida: number; impacto: number; flash: number; raio: number; pesado?: boolean; /** segundos que ainda queima */ queima?: number }
@@ -86,15 +86,14 @@ export class Mundo {
     this.f = {
       x: 60, y: 140, lado: 1, estado: 'livre', t: 0, chama: FAROLEIRO.chama, recuperavel: 0, janela: 0, folego: FAROLEIRO.folego, cansaco: 0,
       arma: 'arpao', forma: 0, golpe: null, acertou: false, seq: 0, desdeAtaque: 9, dx: 0, dy: 0, andando: false, salto: null, corrente: 0, arrasto: null,
-      casaco: 'oleado', temRede: false, frascos: 2, cortes: 0,
+      casaco: 'oleado', frascos: 2, cortes: 0,
     };
     this.redeiros = [this.novoRedeiro(206, 128)];
   }
 
   /** Entra no lugar com o que a jornada já tem. */
   equipa(amuletos: readonly Amuleto[], mochila: Mochila) {
-    this.amuletos = amuletos; this.mochila = mochila; this.f.frascos += mochila.nivel.cinto;
-    this.f.temRede = mochila.tem.includes('rede'); this.veste();
+    this.amuletos = amuletos; this.mochila = mochila; this.f.frascos += mochila.nivel.cinto; this.veste();
   }
   /** Passa para o corpo o que foi escolhido na mochila; no meio de um golpe, espera ele acabar. */
   veste() {
@@ -106,8 +105,7 @@ export class Mundo {
   get ef() { return efeitos(this.mochila, this.f.arma, this.amuletos); }
   protected acha() {
     this.arca.aberta = this.arca.nova = true;
-    this.f.temRede = true; this.f.casaco = this.mochila.casaco = 'rede'; if (!this.mochila.tem.includes('rede')) this.mochila.tem.push('rede');
-    this.msg = 'Você achou e vestiu o Colete de rede: esquiva mais longa. C troca o casaco.'; this.som('achado');
+    this.mochila.mat.ferro += 3; this.msg = 'Você achou ferro de naufrágio, três peças. A oficina afia as armas com ele.'; this.som('achado');
   }
   /** O barulho da arca acorda quem estiver por perto. */
   protected acorda() { for (const r of this.redeiros) if (r.estado === 'parado' && Math.abs(r.x - this.arca.x) < 290) r.estado = 'persegue'; }
@@ -175,7 +173,7 @@ export class Mundo {
     const f = this.f;
     f.t += dt; f.desdeAtaque += dt; f.andando = false;
     if (f.estado === 'morto') return;
-    if ((f.cansaco -= dt) <= 0) f.folego = Math.min(FAROLEIRO.folego, f.folego + FAROLEIRO.folegoPorSeg * this.ef.folego * dt);
+    if ((f.cansaco -= dt) <= 0) f.folego = Math.min(FAROLEIRO.folego, f.folego + FAROLEIRO.folegoPorSeg * dt);
     if (f.recuperavel > 0 && (f.janela -= dt) <= 0) f.recuperavel = Math.max(0, f.recuperavel - REVIDE.perdaPorSeg * dt);
 
     const g = f.golpe, voltando = f.estado === 'ataque' && !!g && f.t > g.prepara + g.ativo;
@@ -223,10 +221,10 @@ export class Mundo {
     if (e.trocarItem) this.giraCinto();
     if (e.usar) this.usaCinto();
     if (e.casaco) {
-      const tem = (['oleado', 'rede', 'cracas'] as Casaco[]).filter(c => c === 'oleado' || (c === 'rede' && f.temRede) || this.mochila.tem.includes(c));
+      const tem = (['oleado', 'cracas'] as Casaco[]).filter(c => c === 'oleado' || this.mochila.tem.includes(c));
       if (tem.length > 1) {
         f.casaco = this.mochila.casaco = tem[(tem.indexOf(f.casaco) + 1) % tem.length]; this.som('troca');
-        this.msg = { rede: 'Colete de rede: esquiva mais longa, menos proteção.', oleado: 'Oleado ocre: proteção normal.', cracas: 'Casaca de cracas: mais proteção, esquiva curta.' }[f.casaco];
+        this.msg = { oleado: 'Oleado ocre: proteção normal.', cracas: 'Casaca de cracas: mais proteção, esquiva curta.' }[f.casaco];
       } else this.msg = 'Você só tem o oleado. Procure uma arca.';
     }
     if (e.querosene && f.frascos > 0 && f.chama < FAROLEIRO.chama) return this.muda('bebendo');
@@ -258,7 +256,6 @@ export class Mundo {
       if (f.chama >= FAROLEIRO.chama) { this.msg = 'Sua chama está cheia.'; return; }
       f.chama = Math.min(FAROLEIRO.chama, f.chama + f.recuperavel + CINTO.atadura); f.recuperavel = 0; this.som('querosene');
     } else if (q === 'sino') { this.lancaSino(f.x + f.lado * CINTO.longe, f.y); this.som('sino'); }
-    else if (q === 'sinal') { this.sinal = CINTO.sinal; this.som('clarao'); this.tremor = 3; }
     else { this.som('cristal', f.x + f.lado * 30, f.y); for (const r of this.alvos) if ((r.x - f.x) * f.lado > -14 && Math.hypot(r.x - f.x, (r.y - f.y) * 1.4) < CINTO.sal + r.raio) this.salga(r); }
     if (--m.cinto[q] === 0) m.usa = (Object.keys(CONSUMIVEIS) as (keyof typeof CONSUMIVEIS)[]).find(k => m.cinto[k] > 0) ?? q;
   }
@@ -279,7 +276,7 @@ export class Mundo {
     const f = this.f, n = Math.hypot(e.x, e.y);
     f.golpe = null; f.salto = null; f.corrente = 0;
     f.dx = n ? e.x / n : -f.lado; f.dy = n ? e.y / n : 0;
-    this.gasta(FAROLEIRO.esquiva.custo * this.ef.esquiva); this.soa(BARULHO.esquiva); this.som('esquiva'); this.muda('esquiva');
+    this.gasta(FAROLEIRO.esquiva.custo); this.soa(BARULHO.esquiva); this.som('esquiva'); this.muda('esquiva');
   }
 
   protected transforma(noCombo: boolean) {
@@ -345,10 +342,10 @@ export class Mundo {
 
   protected fere(r: Alvo, dano: number, impacto: number, revide = 1) {
     if (this.amuletos.includes('badalo')) impacto *= EFEITO.impacto;
-    const f = this.f, costas = Math.sign(r.x - f.x) === r.lado, E = this.ef, d = dano * (costas ? COSTAS * E.costas : 1) * this.multiplica() * E.dano * (r.pesado ? 1 : E.lodo);
+    const f = this.f, costas = Math.sign(r.x - f.x) === r.lado, E = this.ef, d = dano * (costas ? COSTAS * E.costas : 1) * this.multiplica() * E.dano;
     r.vida -= d; r.flash = 0.12; r.impacto += impacto;
     this.soa(BARULHO.acerto);
-    const pesado = f.arma === 'ancora' || f.arma === 'remo', fim = r.vida <= 0; // o golpe pesado e o que mata seguram a tela por mais tempo
+    const pesado = f.arma === 'ancora', fim = r.vida <= 0; // o golpe pesado e o que mata seguram a tela por mais tempo
     this.congela = fim ? IMPACTO.morte : pesado || costas ? IMPACTO.pesado : IMPACTO.leve; this.tremor = fim ? 4 : pesado ? 3.5 : costas ? 3 : 2;
     this.som('acerto', r.x, r.y, { lado: Math.sign(r.x - f.x) || f.lado, forte: pesado || costas || fim, mat: this.sangue(r) });
     const volta = Math.min(f.recuperavel, d * REVIDE.porDano * revide * E.revide);
@@ -454,7 +451,7 @@ export class Mundo {
     const f = this.f, E = this.ef, d = dano * FAROLEIRO.casacos[f.casaco].dano * E.sofre;
     f.chama = Math.max(0, f.chama - d); f.golpe = null; f.salto = null; f.corrente = 0; f.dx = lado;
     this.tremor = 5; this.congela = 0.07;
-    f.recuperavel = d * REVIDE.fracao; f.janela = REVIDE.janela * E.janela * (this.amuletos.includes('lanterna') ? EFEITO.janela : 1); // um novo golpe perde o que ainda não foi revidado
+    f.recuperavel = d * REVIDE.fracao; f.janela = REVIDE.janela * (this.amuletos.includes('lanterna') ? EFEITO.janela : 1); // um novo golpe perde o que ainda não foi revidado
     if (f.chama <= 0 && this.amuletos.includes('alianca') && !this.voltou) {
       this.voltou = true; f.chama = EFEITO.volta; f.recuperavel = 0; this.msg = 'A Aliança salgada trouxe você de volta. Só desta vez.'; this.som('querosene'); this.som('dor'); return this.muda('dor');
     }
