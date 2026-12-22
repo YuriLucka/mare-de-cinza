@@ -11,6 +11,7 @@ import { CemiterioDeNavios } from './jogo/naufragador';
 import { Cisterna } from './jogo/aguadeiro';
 import { Salina } from './jogo/salina';
 import { FimDoMundo } from './jogo/cthulhu';
+import { Final, CREDITOS, EXTRA } from './final';
 import { type FaseChefe } from './apresentacao';
 import { Cinematica } from './cinematica';
 import { Prologo } from './prologo';
@@ -81,7 +82,7 @@ class Rua extends Phaser.Scene {
   salva() { this.salvoHa = 0; guarda(this.jornada, cofre()); try { cofre()?.setItem('mare-de-cinza-tempo', String(Math.round(this.jogado))); } catch { /* sem espaço */ } }
   abre() { return DISTRITO[this.fase] ? null : new Cinematica(this.fase as FaseChefe, matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /** Escolher a fase mostra a apresentação; recomeçar com R vai direto à luta. */
-  comeca(fase: Fase = this.fase, apresenta = true, volta = false, tempo = volta ? this.tempo : 0) { if (!this.aberta(fase)) return; this.reliquiaSoou = false; this.travessia = null; this.chegada = null; this.guardaBolsa(); this.salva(); this.intro = null; this.convite = false; this.placar.classList.remove('capa'); this.fase = fase; this.mundo = this.nova(volta); this.abertura = apresenta ? this.abre() : null; this.fila.clear(); this.tempo = tempo; this.fimHa = this.resto = 0; this.contou = this.pausado = false; this.mostraPlacar(); this.mostraJornada(); this.anuncia(!volta); history.replaceState(null, '', FASES[fase][0]); }
+  comeca(fase: Fase = this.fase, apresenta = true, volta = false, tempo = volta ? this.tempo : 0) { if (!this.aberta(fase)) return; this.viuFinal = false; this.reliquiaSoou = false; this.travessia = null; this.chegada = null; this.guardaBolsa(); this.salva(); this.intro = null; this.convite = false; this.placar.classList.remove('capa'); this.fase = fase; this.mundo = this.nova(volta); this.abertura = apresenta ? this.abre() : null; this.fila.clear(); this.tempo = tempo; this.fimHa = this.resto = 0; this.contou = this.pausado = false; this.mostraPlacar(); this.mostraJornada(); this.anuncia(!volta); history.replaceState(null, '', FASES[fase][0]); }
   /** O nome do bairro aparece grande na chegada. */
   anuncia(chegou = true) { const l = document.getElementById('lugar')!, id = DISTRITO[this.fase]; l.hidden = true; if (!id || this.convite || !chegou) return; l.textContent = BAIRROS[id].nome; void l.offsetWidth; l.hidden = false; }
 
@@ -200,6 +201,7 @@ class Rua extends Phaser.Scene {
     this.fimHa += dt; if (!this.placar.hidden || this.fimHa < (morto && !m.venceu ? 1.3 : this.fase === 6 ? 2 : m instanceof Bairro ? 0.9 : 1.2)) return;
     if (!m.venceu) this.mostraPlacar('Sua chama apagou', dicaMorte(this.fase, this.jornada.mochila) ?? 'O mar não tem pressa. Você também não precisa ter.', 'Reacender');
     else if (this.fase !== 6) this.atravessa();
+    else if (!this.viuFinal) { this.viuFinal = true; this.intro = new Final(matchMedia('(prefers-reduced-motion: reduce)').matches); this.desde = performance.now(); } // o final, antes do placar
     else this.mostraPlacar('O porto amanheceu', this.resumo + ' Fim da jornada.', 'Voltar à rua');
   }
   resumo = '';
@@ -233,7 +235,7 @@ class Rua extends Phaser.Scene {
   }
 
   // --- introdução: toca sozinha só na primeira visita; o botão da tela inicial também libera o som
-  intro: Prologo | null = null; travessia: Travessia | null = null; private destino: Fase = 1; private chegada: { t: number; x: number } | null = null; private caiuSoou = false; private morteSoou = false; private reliquiaSoou = false; convite = false; private desde = 0;
+  intro: Prologo | Final | null = null; private viuFinal = false; travessia: Travessia | null = null; private destino: Fase = 1; private chegada: { t: number; x: number } | null = null; private caiuSoou = false; private morteSoou = false; private reliquiaSoou = false; convite = false; private desde = 0;
   historia = document.getElementById('historia')!;
   // --- tela de título: o jogo sempre abre nela, a não ser por um endereço direto (#sineira, para testar)
   menuTitulo = new MenuTitulo({ continua: () => this.continua(), novo: () => this.novoJogo(), opcoes: () => this.abreOpcoes() });
@@ -317,7 +319,7 @@ class Rua extends Phaser.Scene {
     this.painel.abre(() => { this.input.keyboard!.enableGlobalCapture(); if (titulo) (document.querySelector<HTMLElement>('#titulo nav button.sel'))?.focus(); });
   }
   conta() { this.comeca(1, false); document.getElementById('lugar')!.hidden = true; this.intro = new Prologo(matchMedia('(prefers-reduced-motion: reduce)').matches); this.desde = performance.now(); }
-  acabaIntro() { try { cofre()?.setItem('mare-de-cinza-intro', '1'); } catch { /* vai aparecer de novo, sem problema */ } this.comeca(1, false); }
+  acabaIntro() { if (this.intro instanceof Final) { this.intro = null; this.mostraHistoria(); return; } try { cofre()?.setItem('mare-de-cinza-intro', '1'); } catch { /* vai aparecer de novo, sem problema */ } this.comeca(1, false); }
   // --- travessia entre os lugares
   /** O lugar caiu: o faroleiro anda até a saída e segue para o próximo, sem cortar a tela. */
   atravessa() {
@@ -355,10 +357,13 @@ class Rua extends Phaser.Scene {
     const texto = i ? i.texto : !v ? '' : v.etapa === 'anda' || v.etapa === 'entra' ? this.resumo : v.texto;
     if (this.historia.hidden !== !(i || v)) { this.historia.hidden = !(i || v); this.encaixa(); }
     if (texto) p.textContent = texto; p.classList.toggle('some', !texto); h.classList.toggle('some', !titulo); b.hidden = !i;
+    b.textContent = i instanceof Final ? 'Pular' : 'Pular introdução';
+    const rolo = this.historia.querySelector<HTMLElement>('.rolo')!, r = i instanceof Final ? i.rolagem : -1; rolo.hidden = r < 0; // os créditos sobem
+    if (r >= 0) { const d = rolo.firstElementChild as HTMLElement; d.style.transform = `translateY(${(1 - r) * rolo.clientHeight - r * d.offsetHeight}px)`; } // entra por baixo, sai por cima
   }
   narra(dt: number) {
     const i = this.intro; this.mostraHistoria(); if (!i) return false;
-    trilha(0, 0); for (const s of i.passo(dt)) toca(s);
+    trilha(i instanceof Final ? (i.cena === CREDITOS ? 11 : i.cena === EXTRA ? 12 : 0) : 0, 0); for (const s of i.passo(dt)) toca(s);
     if (i.fim) { this.acabaIntro(); this.mostraHistoria(); return false; }
     this.cena(g => i.desenha(g, performance.now() / 1000, dt)); this.tela.refresh(); if (this.msg.textContent) this.msg.textContent = '';
     return true;

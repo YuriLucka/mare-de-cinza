@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { FAIXAS } from './musica';
 
 describe('trilhas', () => {
-  it('cada lugar e a abertura têm a sua faixa, todas diferentes', () => {
-    for (let f = 0; f <= 10; f++) expect(FAIXAS[f], `fase ${f}`).toBeTruthy();
-    const nomes = new Set(Object.values(FAIXAS).map(q => q.nome)); expect(nomes.size).toBe(11);
+  it('cada lugar, a abertura, os créditos e o que vem depois deles têm a sua faixa, todas diferentes', () => {
+    for (let f = 0; f <= 12; f++) expect(FAIXAS[f], `fase ${f}`).toBeTruthy();
+    const nomes = new Set(Object.values(FAIXAS).map(q => q.nome)); expect(nomes.size).toBe(13);
   });
   it('as partituras só usam graus, pausa e segura; os ritmos, x e pausa', () => {
     for (const [id, f] of Object.entries(FAIXAS)) for (const c of f.camadas) {

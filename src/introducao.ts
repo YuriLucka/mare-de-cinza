@@ -63,6 +63,10 @@ export class Introducao {
     this.mundo.cam = -320 * (1 - suave(a * 1.05 - 0.05));
   }
 
+  /** O quadro de pixels em que todas as cenas pintam. */
+  protected get tela() { return b; }
+  protected get noite() { return noite; }
+  protected get dia() { return dia; }
   protected preparaArte() { dia ??= porto(false); noite ??= porto(true); b ??= new Buf(320, 180); }
   desenha(g: CanvasRenderingContext2D, t: number, dt: number) {
     this.preparaArte();
@@ -78,7 +82,7 @@ export class Introducao {
     g.fillStyle = '#060a0f'; g.fillRect(-vista.m, 0, vista.w, f); g.fillRect(-vista.m, 180 - f, vista.w, f); // cobre também as margens da tela larga
   }
 
-  private agua(t: number, ate: number, tom: number) { // mar da linha do horizonte até a beira; abaixo dela, lodo
+  protected agua(t: number, ate: number, tom: number) { // mar da linha do horizonte até a beira; abaixo dela, lodo
     for (let y = 104; y < 180; y++) for (let x = 0; x < 320; x++) {
       if (b.m[y * 320 + x] && y < 112 && x > 204) continue; // pedras do farol
       const beira = ate + Math.sin(x * 0.05) * 3 + H(x >> 2, 4) * 2;
@@ -87,13 +91,13 @@ export class Introducao {
       b.p(x, y, 'mar', tom + (o > 1.25 ? 1.5 : o > 0.7 ? 0.5 : 0) + (y > beira - 2 && ate < 178 ? 1.6 : 0));
     }
   }
-  private farol(t: number, forca: number, luzes: number[][]) {
+  protected farol(t: number, forca: number, luzes: number[][]) {
     if (forca <= 0) return;
     b.rect(257, 22, 11, 9, 'fire'); b.rect(260, 24, 5, 6, 'hot'); for (const x of [256, 262, 268]) b.rect(x, 21, 1, 11, 'bronze', 0.8);
     luzes.push([262, 26, 70, 0.8 * forca]);
     const a = Math.PI + 0.12 + Math.sin(t * 0.5) * 0.16; for (let i = 1; i < 9; i++) luzes.push([262 + Math.cos(a) * i * 26, 26 - Math.sin(a) * i * 26, 18 + i * 3, 0.3 * forca * (1 - i / 11)]);
   }
-  private barcos(t: number, seco: number) {
+  protected barcos(t: number, seco: number) {
     for (const [x, y, v] of [[60, 128, 1], [148, 146, -1], [206, 126, 1]]) {
       const caido = entre(seco * 2 - (170 - y) / 45), X = x + (this.calma ? 0 : Math.sin(t * 0.14 + x) * 10 * (1 - caido));
       b.shade(X, y + 1, 17, 3); b.spr(X, y + Math.sin(t * 1.5 + x) * 1.5 * (1 - caido) + caido * 3, (q: any) => {

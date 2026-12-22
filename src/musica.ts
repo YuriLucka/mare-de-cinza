@@ -16,6 +16,7 @@ export interface Faixa { nome: string; raiz: number; modo: number[]; passo: numb
 const EOLIO = [0, 2, 3, 5, 7, 8, 10], DORICO = [0, 2, 3, 5, 7, 9, 10], FRIGIO = [0, 1, 3, 5, 7, 8, 10], HARM = [0, 2, 3, 5, 7, 8, 11], FRIGDOM = [0, 1, 4, 5, 7, 8, 10], LOCRIO = [0, 1, 3, 5, 6, 8, 10];
 
 /** O tema do jogo: volta na abertura e na rua, sempre no modo frígio, que soa como lamento. */
+const JONIO = [0, 2, 4, 5, 7, 9, 11];
 const TEMA = '4 _ _ 3 _ _ 1 _ _ _ _ _ 0 _ _ 1 _ _ 3 _ _ _ _ _ 4 _ _ 5 _ _ 4 _ _ 1 _ _ 0 _ _ _ _ _ _ _ _ . . .';
 const DRONE = '0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _';
 
@@ -26,6 +27,23 @@ export const FAIXAS: Record<number, Faixa> = {
     { inst: 'agudo', vol: 0.025, notas: '. . . . . . . . 11 _ _ _ _ _ _ _ . . . . . . . . . . . . . . . .', oitava: 2 },
     { inst: 'sinoGrave', vol: 0.06, ritmo: 'x . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .' },
     { inst: 'sussurro', vol: 0.05, ritmo: '. . . . . . . . . . . . x . . . . . . . . . . . . . . . . x . .' },
+  ] },
+  /** Créditos: o mesmo tema, agora em modo maior, devagar, sobre o mar calmo. */
+  11: { nome: 'Créditos: o mar calmo', raiz: 43, modo: JONIO, passo: 0.34, compasso: 16, acordes: [0, 5, 3, 4], eco: 0.9, camadas: [
+    { inst: 'drone', vol: 0.05, notas: DRONE, acorde: true },
+    { inst: 'piano', vol: 0.08, notas: TEMA, oitava: 1 },
+    { inst: 'baixo', vol: 0.06, notas: '0 _ _ _ _ _ _ _ 4 _ _ _ _ _ _ _', acorde: true, oitava: -1 },
+    { inst: 'agudo', vol: 0.025, notas: '. . . . . . . . . . . . 7 _ _ _ . . . . . . . . . . . . 9 _ _ _', oitava: 2 },
+    { inst: 'sinoGrave', vol: 0.04, ritmo: 'x . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .' },
+  ] },
+  /** Depois dos créditos: grave, lento, um coração enorme batendo lá embaixo. */
+  12: { nome: 'Depois dos créditos: o que dorme', raiz: 33, modo: LOCRIO, passo: 0.4, compasso: 16, acordes: [0, 1], eco: 1, camadas: [
+    { inst: 'drone', vol: 0.07, notas: DRONE, acorde: true },
+    { inst: 'rumor', vol: 0.09, ritmo: 'x . . . . . . . . . . . . . . .' },
+    { inst: 'taiko', vol: 0.22, ritmo: 'X . x . . . . . X . x . . . . .' },
+    { inst: 'coroU', vol: 0.045, notas: '0 _ _ _ _ _ _ _ 1 _ _ _ _ _ _ _', oitava: 0 },
+    { inst: 'baleia', vol: 0.06, ritmo: '. . . . . . . . . . . . . . . . . . . . . . . . x . . . . . . .' },
+    { inst: 'sussurro', vol: 0.05, ritmo: '. . . . . . x . . . . . . . . . . . . . . . . . . . . . . x . .' },
   ] },
   1: { nome: 'Rua do porto', raiz: 40, modo: FRIGIO, passo: 0.26, compasso: 16, acordes: [0, 0, 1, 0], eco: 0.6, camadas: [
     { inst: 'drone', vol: 0.05, notas: DRONE, acorde: true },
