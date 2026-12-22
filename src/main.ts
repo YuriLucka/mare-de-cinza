@@ -38,6 +38,7 @@ import { icone, type Icone } from './icones';
 import { FAROLEIRO } from './jogo/regras';
 import { Pavor } from './jogo/pavor';
 import { gritoDoChefe, somDoApagao, type Chefe } from './sustos';
+import { soTeclas } from './soTeclas';
 
 /** Qual chefe se enfrenta neste mundo; nulo fora das lutas contra chefes. */
 function chefeDe(m: Mundo): Chefe | null { return m instanceof Arena ? 'sineira' : m instanceof CemiterioDeNavios ? 'naufragador' : m instanceof Cisterna ? 'aguadeiro' : m instanceof Salina ? 'viuva' : m instanceof FimDoMundo ? 'cthulhu' : null; }
@@ -468,6 +469,7 @@ class Rua extends Phaser.Scene {
 }
 
 mantemAcesa(); // no celular a tela não apaga no meio da luta
+soTeclas(); // o mouse não joga: teclado no computador, toque no celular
 const jogo = new Phaser.Game({
   type: Phaser.AUTO, parent: 'jogo', width: 320, height: 180, pixelArt: true, backgroundColor: '#0a1a22',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: Rua,
