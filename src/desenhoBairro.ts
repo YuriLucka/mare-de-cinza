@@ -8,6 +8,7 @@ import { farolete } from './arte/figuras.js';
 import { poeMarco } from './arte/passagens.js';
 import { compoe, desenhaRua, estacas } from './desenhoRua';
 import { graos } from './desenhoSalina';
+import { brilhoDoPremio } from './desenhoAchado';
 import { poeira, rain } from './arte/hud.js';
 import { BICHOS, MARCAS, type NomeBairro } from './jogo/bairros';
 import { RuaDoPorto } from './jogo/rua';
@@ -37,6 +38,7 @@ export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[
   }
   const vidro = w.amuletos.includes('vidro');
   if (!w.lida && perto(D.pagina.x)) { const { x, y } = D.pagina; luzes.push([x, y - 6, vidro ? 60 : 26, vidro ? 0.7 : 0.4]); coisas.push([y, () => { b.shade(x, y, 8, 2); b.spr(x, y - 8 + Math.round(Math.sin(t * 2.5)), ITENS.pagina); }]); }
+  for (const p of w.premios) if (perto(p.x)) brilhoDoPremio(b, coisas, luzes, p.x, p.y, t); // prêmio no chão: luz e poeira dourada
   for (const p of w.pontos) {
     if (!perto(p.x)) continue;
     if (!w.visivel(p)) { coisas.push([1, () => b.spr(p.x, 86, fresta(t))]); luzes.push([p.x, 72, 26, 0.34 + Math.sin(t * 3) * 0.1]); continue; }

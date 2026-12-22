@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: achados que se veem</title>
+<meta name="claude:search" content="Mock da Fase 2 de um jogo de ação gótico em pixel art: o prêmio de uma passagem aparece brilhando no chão, o faroleiro pega com E, o item sobe girando sobre a cabeça, o painel avisa, a bolsa marca o que é novo e a carta conta os achados de cada bairro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="bolsa.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 30px/1.1 "Jersey 15",system-ui,sans-serif;margin:44px 0 6px;color:#f2c94c}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+figure{margin:0}canvas{display:block;width:100%;image-rendering:pixelated;background:#000}figcaption{color:#b9c2ac;margin-top:6px;font-size:15px}
+.moldura{position:relative;height:620px;border:2px solid #335054;overflow:hidden}
+.moldura #bolsa{position:absolute}
+kbd{font:700 14px system-ui;background:#1d343c;color:#efe4bf;padding:1px 7px}
+.novo,#bolsa .novo{color:#1a1410;font:700 12px/1 system-ui;font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:#f2c94c;color:#1a1410;padding:3px 6px;margin-right:8px;vertical-align:2px}
+.ponto{display:inline-block;width:8px;height:8px;margin-left:6px;background:#f2c94c;box-shadow:0 0 8px #f2c94c;vertical-align:6px}
+.conta{display:grid;gap:3px;margin:4px 0 2px}.conta span{display:block;height:6px;background:#f2c94c}.conta{background:linear-gradient(#24383d,#24383d) 0 0/100% 6px no-repeat}#bolsa .conta small{font-size:15px;color:#f2c94c}
+ul.lista{max-width:76ch;color:#cfc6a4;padding-left:20px}ul.lista li{margin:4px 0}
+</style></head><body><main>
+<h1>Achados que se veem</h1>
+<p class="sub">Hoje o prêmio de uma passagem vai direto para a bolsa, sem você ver. Na Fase 2 ele aparece no chão, brilhando, e você pega com <kbd>E</kbd>. O mesmo vale para baús, covos e nichos.</p>
+<h2>1. O prêmio espera</h2>
+<div class="par">
+<figure><canvas id="espera" width="320" height="180"></canvas><figcaption>A ponte desceu. Na boca da passagem, a peça flutua sobre o chão, com uma luz quente e poeira dourada subindo. Dá para ver de longe.</figcaption></figure>
+<figure><canvas id="pega" width="320" height="180"></canvas><figcaption>Perto dela aparece o <kbd>E</kbd>. Ao pegar, a peça sobe sobre a cabeça do faroleiro, gira, e some. No canto do painel desce o ícone do que entrou, com um ponto por peça; a frase continua embaixo, em letra legível.</figcaption></figure>
+</div>
+<h2>2. A bolsa marca o que é novo</h2>
+<p class="sub">A aba com coisa nova ganha um ponto aceso. Dentro dela, cada peça nova leva a marca <span class="novo">novo</span> até você olhar. Na aba Carta, cada bairro mostra uma barra: quantos achados já pegou, entre esconderijos e passagens. A bolsa abaixo é a do jogo, de verdade; as abas funcionam.</p>
+<div class="moldura"><div id="bolsa" role="dialog" aria-label="Bolsa" hidden></div></div>
+<h2>3. O que muda no jogo</h2>
+<ul class="lista">
+<li>Passagens (ponte, parede, farolete) e esconderijos deixam o prêmio no chão, em vez de pôr direto na bolsa.</li>
+<li>O prêmio fica salvo: se você sair do bairro sem pegar, ele continua lá na volta.</li>
+<li>A mensagem curta continua embaixo (“Corda de cânhamo, três peças”), junto com o ícone no painel.</li>
+<li>A carta mostra os achados por bairro, para saber onde ainda falta procurar.</li>
+</ul>
+</main><script src="achados.js"></script></body></html>

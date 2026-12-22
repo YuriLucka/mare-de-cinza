@@ -14,7 +14,8 @@ import { desenhaNaufragador, fundoCemiterio } from './desenhoNaufragador';
 import { TOQUE } from './toque';
 import { vista } from './vista';
 import { opcoes } from './opcoes';
-import { Bairro } from './jogo/bairro';
+import { desenhaPremio, avisoNoPainel } from './desenhoAchado';
+import { Bairro, PEGA, AVISO } from './jogo/bairro';
 import type { Mochila } from './jogo/itens';
 import { desenhaBairro, frenteDoBairro, arDoBairro } from './desenhoBairro';
 import { Cisterna } from './jogo/aguadeiro';
@@ -193,9 +194,14 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
     g.fillStyle = '#efe4bf'; g.fillRect(x - cam - 2, y - 40, 1, 7);
     for (const q of [40, 37, 34]) g.fillRect(x - cam - 2, y - q, 5, 1);
   };
+  if (bairro) { // prêmios no chão, e o que acabou de ser pego subindo sobre a cabeça
+    for (const p of bairro.premios) if (Math.abs(p.x - cam - 160) < 180 + MG) desenhaPremio(g, cam, p.x, p.y, p.item, t);
+    if (bairro.pegando) desenhaPremio(g, cam, f.x, f.y, bairro.pegando.item, t, bairro.pegando.t / PEGA);
+  }
   if (f.estado === 'livre') {
-    const p = bairro?.ponto;
-    if (p) letraE(p.x, p.y - (p.tipo === 'nicho' ? 22 : p.tipo === 'emPe' || p.tipo === 'cofre' ? 6 : 0)); else if (w.pertoDaArca) letraE(A.x, A.y);
+    const p = bairro?.ponto, pr = bairro?.premioPerto;
+    if (pr) letraE(pr.x, pr.y - 4);
+    else if (p) letraE(p.x, p.y - (p.tipo === 'nicho' ? 22 : p.tipo === 'emPe' || p.tipo === 'cofre' ? 6 : 0)); else if (w.pertoDaArca) letraE(A.x, A.y);
     else if (bairro?.sopro) letraE(bairro.sopro.x, bairro.sopro.y - 22);
     else if (bairro && (bairro.pertoDoFarolete || bairro.noDescanso)) letraE(bairro.def.farolete.x, bairro.def.farolete.y - 38);
     else if (bairro?.pertoDaPagina) letraE(bairro.def.pagina.x, bairro.def.pagina.y + 14);
@@ -208,6 +214,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   if (w instanceof FimDoMundo && !w.venceu) vidaChefe(g, 'CTHULHU', w.c.vida / CTHULHU.vida, 3);
   if (!cinema.semPainel) hud(g, louco > 0.45 ? Math.abs(Math.sin(t * 1.7)) : vida, t, f.folego / FAROLEIRO.folego, f.recuperavel / FAROLEIRO.chama, f);
   if (cinema.semPainel) return g.setTransform(T0);
+  if (bairro?.aviso) avisoNoPainel(g, bairro.aviso.item, bairro.aviso.qtd, bairro.aviso.t / AVISO);
   // arma nova e item do cinto no painel; material recém-achado sobe do lado
   if (f.arma !== 'arpao' && f.arma !== 'gancho') { g.fillStyle = '#060a0f'; g.fillRect(30, 20, 20, 14); g.fillStyle = '#1d343c'; g.fillRect(31, 21, 16, 12); g.drawImage(telaDoItem(f.arma), 3, 4, 16, 14, 31, 20, 16, 14); }
   const n = M.cinto[M.usa], x0 = 52 + Math.min(6, f.frascos) * 7; g.fillStyle = '#060a0f'; g.fillRect(x0, 20, 23, 14); g.fillStyle = '#1d343c'; g.fillRect(x0 + 1, 21, 15, 12); g.globalAlpha = n ? 1 : 0.35; g.drawImage(telaDoItem(M.usa), 3, 5, 16, 12, x0 + 1, 21, 15, 12); g.globalAlpha = 1;

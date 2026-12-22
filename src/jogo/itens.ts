@@ -66,11 +66,15 @@ export interface Mochila {
   farois: string[]; paginas: string[];
   /** Travas já abertas, pelo id. */
   travas: string[];
+  /** Travas cujo prêmio já foi pego do chão, pelo id. */
+  pegou: string[];
+  /** O que entrou na bolsa e ainda não foi visto nela. */
+  novos: string[];
 }
 export const DE_INICIO: Peca[] = ['arpao', 'gancho', 'latao', 'peixe', 'sueste', 'oleado', 'couro'];
 export const novaMochila = (): Mochila => ({
   tem: [], armas: ['arpao', 'gancho'], lanterna: 'latao', oleo: 'peixe', chapeu: 'sueste', casaco: 'oleado', botas: 'couro',
-  cinto: { sino: 1, grosso: 2, sinal: 0, atadura: 1 }, usa: 'grosso', mat: { ferro: 0, craca: 0, caco: 0, corda: 0 }, nivel: { armas: 0, casaco: 0, lanterna: 0, cinto: 0 }, farois: [], paginas: [], travas: [],
+  cinto: { sino: 1, grosso: 2, sinal: 0, atadura: 1 }, usa: 'grosso', mat: { ferro: 0, craca: 0, caco: 0, corda: 0 }, nivel: { armas: 0, casaco: 0, lanterna: 0, cinto: 0 }, farois: [], paginas: [], travas: [], pegou: [], novos: [],
 });
 export const temPeca = (m: Mochila, p: Peca) => DE_INICIO.includes(p) || (m.tem as string[]).includes(p);
 
@@ -96,6 +100,8 @@ export function leMochila(d: unknown): Mochila {
   if (Array.isArray(q.armas) && q.armas[0] !== q.armas[1]) q.armas.slice(0, 2).forEach((a, i) => { if (typeof a === 'string' && Object.hasOwn(PECAS, a) && PECAS[a].espaco === 'arma') poe(m, a, i as 0 | 1); });
   if (typeof q.usa === 'string' && Object.hasOwn(CONSUMIVEIS, q.usa)) m.usa = q.usa;
   m.farois = listas(q.farois); m.paginas = listas(q.paginas); m.travas = listas(q.travas);
+  // jogo salvo antes dos achados no chão: cada trava aberta já tinha posto o prêmio na bolsa
+  m.pegou = Array.isArray(q.pegou) ? listas(q.pegou) : [...m.travas]; m.novos = listas(q.novos);
   return m;
 }
 

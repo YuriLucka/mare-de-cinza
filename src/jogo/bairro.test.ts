@@ -29,7 +29,8 @@ describe('bairros', () => {
   });
   const abre = (m: Bairro, i: number) => { const p = m.pontos[i]; m.f.x = p.x; m.f.y = 116; m.passo({ ...N, abrir: true }, DT); roda(m, 1.6); return p; };
   it('a arca guarda a peça na mochila, e não volta a se encher', () => {
-    const m = new Bairro('estrada'); m.bichos = []; expect(abre(m, 2).aberta).toBe(true); expect(m.mochila.tem).toEqual(['cracas']);
+    const m = new Bairro('estrada'); m.bichos = []; expect(abre(m, 2).aberta).toBe(true);
+    const p = m.premios[0]; m.f.x = p.x; m.f.y = p.y + 8; m.passo({ ...N, abrir: true }, DT); expect(m.mochila.tem).toEqual(['cracas']); // a peça sai do esconderijo e se pega com E
     const n = new Bairro('estrada'); n.equipa([], m.mochila); expect(n.pontos[2].aberta).toBe(true);
   });
   it('o cofre pede a chave; o nicho pede chama baixa; o afogado em pé reage', () => {

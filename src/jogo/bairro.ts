@@ -12,6 +12,10 @@ export interface Bicho extends Alvo {
   dx: number; dy: number; n: number; alto: number; volteio: number; guarda: boolean; deixa: boolean; /** leva a chave do cofre */ chave: boolean;
 }
 export interface Marca { tipo: keyof typeof MARCAS; x: number; y: number; t: number; caiu: boolean; de: { x: number; y: number } }
+/** Um prêmio no chão. de: id da trava que o deixou (vazio quando veio de esconderijo). */
+export interface Premio { x: number; y: number; item: Item | Material; qtd: number; de: string }
+/** Segundos da peça subindo sobre a cabeça, e do ícone no painel. */
+export const PEGA = 1.2, AVISO = 2.6;
 export interface Ponto { tipo: Esconderijo; x: number; y: number; item: Item; aberta: boolean; nova?: boolean }
 export const nomeDe = (i: Item) => Object.hasOwn(PECAS, i) ? PECAS[i as Peca] : AMULETOS[i as Amuleto];
 /** A chama abaixo disso deixa ver os nichos. */
@@ -19,6 +23,8 @@ export const NICHO = 45;
 export const SOBRA = 0.4; // tempo em que a marca ainda aparece depois de cair
 
 export class Bairro extends Mundo {
+  /** Prêmios no chão, à espera do E; pegando: o que sobe sobre a cabeça; aviso: o ícone que desce no painel. */
+  premios: Premio[] = []; pegando: { item: string; t: number } | null = null; aviso: { item: string; qtd: number; t: number } | null = null;
   cam = 0; aceso = false; entrou = false; bichos: Bicho[]; marcas: Marca[] = []; lida = false; pontos: Ponto[]; temChave = false; travas: (Trava & { aberta: boolean })[];
   readonly def: Bairro0;
   protected lugar = -1; private avisou = false; private soprou = false; private leve = false; private sabeCasco = false; private seqTrava = -1; private avisadas = new Set<string>();
@@ -46,6 +52,7 @@ export class Bairro extends Mundo {
     for (const p of this.pontos) if ((m.tem as string[]).includes(p.item)) p.aberta = true;
     if (m.paginas.includes(this.def.id)) this.lida = true;
     for (const t of this.travas) if (m.travas.includes(t.id)) t.aberta = true;
+    this.premios = this.travas.filter(t => t.aberta && t.premio !== 'atalho' && !m.pegou.includes(t.id)).map(t => this.premioDa(t));
     const volta = this.travas.filter(t => t.aberta && t.premio === 'atalho' && t.x > this.def.farolete.x).pop();
     if (this.noFarolete && volta) { // volta pelo farolete que o croque acendeu: o caminho até ele já ficou para trás
       this.f.x = volta.x - 24; this.cam = this.alvoCam();
@@ -57,12 +64,23 @@ export class Bairro extends Mundo {
   /** Nicho ainda escondido ao alcance: a parede sopra, e dá para cobrir a lanterna aqui. */
   get sopro() { const f = this.f; return this.pontos.find(p => !this.visivel(p) && Math.hypot(f.x - p.x, f.y - p.y - 8) < 32); }
   get ponto() { const f = this.f; return this.pontos.find(p => !p.aberta && this.visivel(p) && Math.hypot(f.x - p.x, f.y - p.y - 8) < 32); }
-  get pertoDaArca() { const p = this.ponto; return !!p && (p.tipo !== 'cofre' || this.temChave); }
+  get pertoDaArca() { const p = this.ponto; return !this.premioPerto && !!p && (p.tipo !== 'cofre' || this.temChave); }
+  get premioPerto() { const f = this.f; return this.premios.find(p => Math.hypot(f.x - p.x, f.y - p.y - 8) < 26); }
+  /** O prêmio cai na boca da passagem. */
+  private premioDa(t: Trava): Premio { return { x: t.x + 6, y: t.y + 10, item: t.premio as Item | Material, qtd: t.premio in MATERIAIS ? 3 : 1, de: t.id }; }
+  /** Põe na bolsa o que estava no chão, e marca como novo. */
+  private pega(p: Premio) {
+    const m = this.mochila; this.premios = this.premios.filter(q => q !== p);
+    if (p.item in MATERIAIS) { m.mat[p.item as Material] += p.qtd; this.msg = `Você pegou: ${MATERIAIS[p.item as Material].nome}, três peças.`; }
+    else { const i = p.item as Item; if (!m.tem.includes(i)) m.tem.push(i); if (i === 'rede') this.f.temRede = true; this.msg = `Você pegou: ${nomeDe(i).nome}. Está na sua bolsa.`; }
+    if (p.de && !m.pegou.includes(p.de)) m.pegou.push(p.de); if (!m.novos.includes(p.item)) m.novos.push(p.item);
+    this.pegando = { item: p.item, t: 0 }; this.aviso = { item: p.item, qtd: p.qtd, t: 0 }; this.som('achado');
+  }
   get trancado() { const p = this.ponto; return !!p && p.tipo === 'cofre' && !this.temChave; }
   protected acha() {
-    const p = this.ponto; if (!p) return; const N = nomeDe(p.item), m = this.mochila;
-    p.aberta = p.nova = true; if (!m.tem.includes(p.item)) m.tem.push(p.item); if (p.item === 'rede') this.f.temRede = true;
-    this.msg = `Você achou: ${N.nome}. Está na sua bolsa.`; this.som('achado');
+    const p = this.ponto; if (!p) return; const N = nomeDe(p.item);
+    p.aberta = p.nova = true; this.premios.push({ x: p.x, y: p.y + 10, item: p.item, qtd: 1, de: '' }); // a peça sai e fica na frente
+    this.msg = `Lá dentro: ${N.nome}. Pegue com E.`; this.som('arca');
     if (p.tipo === 'emPe') { const q = this.novo('afogado', p.x + 34, p.y + 14, 1); q.estado = 'prepara'; this.bichos.push(q); this.som('agua', q.x, q.y); this.msg = `Você tirou dele: ${N.nome}. Ele reagiu.`; }
   }
   /** Um golpe encostado numa trava: a arma certa abre, a errada só lembra o que falta. */
@@ -79,10 +97,8 @@ export class Bairro extends Mundo {
     if (corrente && t.arma === 'arpao') f.acertou = true; // a corrente fisgou a ponte: volta puxando
     if (f.arma !== t.arma || (t.arma === 'arpao' && f.forma !== 1)) { this.msg = t.pista; this.som('ouviu'); return; }
     t.aberta = true; const m = this.mochila; if (!m.travas.includes(t.id)) m.travas.push(t.id);
-    if (t.premio === 'atalho') this.msg = 'O farolete acendeu. Daqui em diante, você volta por ele.';
-    else if (t.premio in MATERIAIS) { m.mat[t.premio as Material] += 3; this.msg = `Atrás dela: ${MATERIAIS[t.premio as Material].nome}, três peças.`; }
-    else { const p = t.premio as Item; if (!m.tem.includes(p)) m.tem.push(p); this.msg = `Atrás dela: ${nomeDe(p).nome}. Está na sua bolsa.`; }
-    this.som('achado');
+    if (t.premio === 'atalho') { this.msg = 'O farolete acendeu. Daqui em diante, você volta por ele.'; this.som('achado'); return; }
+    this.premios.push(this.premioDa(t)); this.msg = 'A passagem abriu. Tem alguma coisa brilhando ali.'; this.som('arca');
   }
   protected get sala() { return this.def.sala; }
   get largura() { return this.def.largura; }
@@ -108,8 +124,12 @@ export class Bairro extends Mundo {
     this.cam += (this.alvoCam() - this.cam) * (1 - Math.exp(-C.suave * dt));
     if (!gelado) { for (const q of this.bichos) this.bicho(q, dt); this.caem(dt); }
     if (f.estado === 'morto') return;
+    if (this.pegando && (this.pegando.t += dt) > PEGA) this.pegando = null;
+    if (this.aviso && (this.aviso.t += dt) > AVISO) this.aviso = null;
+    const pr = this.premioPerto;
     if (e.abrir && f.estado === 'livre') {
-      if (this.pertoDoFarolete) {
+      if (pr) this.pega(pr);
+      else if (this.pertoDoFarolete) {
         this.aceso = true; f.chama = FAROLEIRO.chama; f.recuperavel = 0; f.frascos = Math.max(f.frascos, 2 + this.mochila.nivel.cinto); if (!this.mochila.farois.includes(D.id)) this.mochila.farois.push(D.id);
         this.msg = 'Farolete aceso. Se a sua chama apagar, você volta daqui.'; this.som('querosene', D.farolete.x, D.farolete.y); this.som('achado');
       } else if (this.trancado) { this.msg = 'Cofre de capitão. A chave está com alguém deste bairro.'; this.som('ouviu'); }

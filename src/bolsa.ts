@@ -13,6 +13,7 @@ import type { Mundo } from './jogo/mundo';
 import './bolsa.css';
 
 export const DISTRITO: Partial<Record<Fase, NomeBairro>> = { 1: 'rua', 7: 'doca', 8: 'aqueduto', 9: 'estrada', 10: 'fundo' };
+const PONTO = '<i class="ponto" aria-label="tem coisa nova"></i>', ehMaterial = (k: string) => Object.hasOwn(MATERIAIS, k);
 export type Aba = 'vestir' | 'itens' | 'carta' | 'diario' | 'farolete';
 const ABAS: Record<Aba, string> = { farolete: 'Farolete', vestir: 'Equipamento', itens: 'Itens', carta: 'Carta', diario: 'Diário' };
 type Lugar = 'arma0' | 'arma1' | Exclude<Espaco, 'arma'> | 'amuletos';
@@ -61,28 +62,36 @@ export class Bolsa {
 
   private mostra(foco = '') {
     const rola = this.caixa.querySelector('.corpo')?.scrollTop ?? 0, mesma = this.caixa.dataset.aba === this.aba; this.caixa.dataset.aba = this.aba;
-    const abas = this.abas().map(a => `<button type="button" role="tab" aria-selected="${a === this.aba}" data-faz="aba" data-v="${a}">${ABAS[a]}</button>`).join('');
+    const nv = this.q.jornada().mochila.novos, temNovo = (a: Aba) => a === 'itens' ? nv.some(ehMaterial) : a === 'vestir' && nv.some(k => !ehMaterial(k));
+    const abas = this.abas().map(a => `<button type="button" role="tab" aria-selected="${a === this.aba}" data-faz="aba" data-v="${a}">${ABAS[a]}${temNovo(a) ? PONTO : ''}</button>`).join('');
+    this.vistos = [];
     this.caixa.innerHTML = `<header><div role="tablist" aria-label="Bolsa">${abas}</div><button type="button" class="fecha" data-faz="fecha" aria-label="Voltar ao jogo">Voltar<i> ao jogo</i></button></header><div class="corpo" role="tabpanel">${this[this.aba]()}</div>`;
     const tela = this.caixa.querySelector<HTMLElement>('.retrato'); if (tela) tela.append(faroleiroVestido(this.q.jornada().mochila, quadro));
     this.caixa.querySelector('.mapa')?.append(this.mapa());
     if (mesma) this.caixa.querySelector('.corpo')!.scrollTop = rola;
     if (foco) this.caixa.querySelector<HTMLElement>(foco)?.focus({ preventScroll: true });
+    // o que apareceu marcado nesta tela já foi visto: a marca some na próxima
+    const m = this.q.jornada().mochila; if (this.vistos.length) { m.novos = m.novos.filter(k => !this.vistos.includes(k)); this.q.mudou(); }
   }
+  private vistos: string[] = [];
+  /** A marca de novo, para o que entrou na bolsa e ainda não foi olhado. */
+  private novo(k: string) { if (!this.q.jornada().mochila.novos.includes(k)) return ''; this.vistos.push(k); return '<mark class="novo">novo</mark>'; }
 
   private vestir() {
     const chefe = chefeDaFase(this.q.fase()), contra = (p: Peca) => chefe && contraDe(p).includes(chefe) ? ` <i class="contra">contra ${CONTRA[chefe].nome}</i>` : '';
     const j = this.q.jornada(), m = j.mochila, agora = (l: Lugar) => l === 'arma0' ? m.armas[0] : l === 'arma1' ? m.armas[1] : l === 'amuletos' ? '' : m[l];
     const espacos = (Object.keys(LUGARES) as Lugar[]).map(l => {
       const p = agora(l) as Peca, nome = l === 'amuletos' ? (j.uso.map(a => AMULETOS[a].nome).join(', ') || 'nenhum') : PECAS[p].nome;
-      return `<button type="button" aria-pressed="${l === this.lugar}" data-faz="lugar" data-v="${l}">${l === 'amuletos' ? (j.uso.length ? foto(j.uso[0]) : '<i class="vazio"></i>') : foto(p)}<small>${LUGARES[l]}</small><b>${nome}</b></button>`;
+      const aqui = m.novos.some(k => l === 'amuletos' ? Object.hasOwn(AMULETOS, k) : Object.hasOwn(PECAS, k) && PECAS[k as Peca].espaco === (l.startsWith('arma') ? 'arma' : l));
+      return `<button type="button" aria-pressed="${l === this.lugar}" data-faz="lugar" data-v="${l}">${aqui ? PONTO : ''}${l === 'amuletos' ? (j.uso.length ? foto(j.uso[0]) : '<i class="vazio"></i>') : foto(p)}<small>${LUGARES[l]}</small><b>${nome}</b></button>`;
     }).join('');
     let opcoes: string;
     if (this.lugar === 'amuletos') {
       const todos = Object.keys(AMULETOS) as Amuleto[], meus = todos.filter(a => tem(j, a));
-      opcoes = meus.map(a => `<button type="button" aria-pressed="${j.uso.includes(a)}" data-faz="amuleto" data-v="${a}">${foto(a)}<b>${AMULETOS[a].nome}</b><span>${AMULETOS[a].efeito}</span></button>`).join('') + `<p>Cabem ${CABEM} por vez. ${this.falta(todos.length - meus.length, 'Os chefes guardam alguns; outros estão em esconderijos.')}</p>`;
+      opcoes = meus.map(a => `<button type="button" aria-pressed="${j.uso.includes(a)}" data-faz="amuleto" data-v="${a}">${foto(a)}<b>${this.novo(a)}${AMULETOS[a].nome}</b><span>${AMULETOS[a].efeito}</span></button>`).join('') + `<p>Cabem ${CABEM} por vez. ${this.falta(todos.length - meus.length, 'Os chefes guardam alguns; outros estão em esconderijos.')}</p>`;
     } else {
       const e = this.lugar.startsWith('arma') ? 'arma' : this.lugar, todas = (Object.keys(PECAS) as Peca[]).filter(p => PECAS[p].espaco === e), minhas = todas.filter(p => temPeca(m, p));
-      opcoes = minhas.map(p => `<button type="button" aria-pressed="${agora(this.lugar) === p}" data-faz="poe" data-v="${p}">${foto(p)}<b>${PECAS[p].nome}${contra(p)}</b><span>${PECAS[p].efeito}</span><em>${PECAS[p].nota}</em></button>`).join('') + `<p>${this.falta(todas.length - minhas.length, 'Procure nos esconderijos dos bairros.')}</p>`;
+      opcoes = minhas.map(p => `<button type="button" aria-pressed="${agora(this.lugar) === p}" data-faz="poe" data-v="${p}">${foto(p)}<b>${this.novo(p)}${PECAS[p].nome}${contra(p)}</b><span>${PECAS[p].efeito}</span><em>${PECAS[p].nota}</em></button>`).join('') + `<p>${this.falta(todas.length - minhas.length, 'Procure nos esconderijos dos bairros.')}</p>`;
     }
     const E = efeitos(m, this.q.mundo().f.arma, j.uso), C = FAROLEIRO.casacos[m.casaco], pct = (n: number) => Math.round(n * 100) + '%';
     const conta = [['Dano que causa', pct(E.dano)], ['Dano que sofre', pct(C.dano * E.sofre)], ['Esquiva', pct(C.esquiva * MAX.esquiva)], ['Passo', pct(E.passo * MAX.passo)], ['Barulho', pct(E.barulho)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
@@ -93,7 +102,7 @@ export class Bolsa {
   private itens() {
     const m = this.q.jornada().mochila, f = this.q.mundo().f;
     const cinto = (Object.keys(CONSUMIVEIS) as Consumivel[]).map(c => `<button type="button" aria-pressed="${m.usa === c}" data-faz="usa" data-v="${c}" class="${m.cinto[c] ? '' : 'acabou'}">${foto(c)}<b>${CONSUMIVEIS[c].nome} <i>x${m.cinto[c]}</i></b><span>${CONSUMIVEIS[c].efeito}</span><em>${CONSUMIVEIS[c].nota}</em></button>`).join('');
-    const mats = (Object.keys(MATERIAIS) as Material[]).map(q => `<li>${foto(q)}<b>${MATERIAIS[q].nome} <i>x${m.mat[q]}</i></b><span>melhora: ${MATERIAIS[q].melhora}</span></li>`).join('');
+    const mats = (Object.keys(MATERIAIS) as Material[]).map(q => `<li>${foto(q)}<b>${this.novo(q)}${MATERIAIS[q].nome} <i>x${m.mat[q]}</i></b><span>melhora: ${MATERIAIS[q].melhora}</span></li>`).join('');
     return `<h2>No cinto</h2><p>O escolhido é o que você usa na luta.</p><div class="cartoes"><div class="fixo">${foto('querosene')}<b>Querosene <i>x${f.frascos}</i></b><span>Reacende a chama. Tem botão próprio e enche de novo no farolete.</span></div>${cinto}</div><h2>Materiais</h2><p>Caem dos inimigos. Gaste em um farolete aceso.</p><ul class="cartoes">${mats}</ul>`;
   }
 
@@ -103,7 +112,9 @@ export class Bolsa {
       const id = DISTRITO[f]!, D = BAIRROS[id], chefe = ORDEM[ORDEM.indexOf(f) + 1], visto = liberada(j, f), aceso = m.farois.includes(id);
       if (!visto) return '<li class="escuro"><b>Ainda no escuro</b><span>O caminho se mostra quando o chefe anterior cair.</span></li>';
       const achou = D.esconde.filter(([, , i]) => (m.tem as string[]).includes(i)).length, r = j.recordes[chefe];
-      return `<li class="${aceso ? 'aceso' : ''}"><b>${D.nome}</b><span>Farolete ${aceso ? 'aceso' : 'apagado'}. Esconderijos: ${achou} de ${D.esconde.length}. Passagens abertas: ${D.travas.filter(t => m.travas.includes(t.id)).length} de ${D.travas.length}.${D.esconde.some(([q, , i]) => q === 'nicho' && !(m.tem as string[]).includes(i)) ? ' Um deles só aparece no escuro, onde a parede sopra frio.' : ''} ${m.paginas.includes(id) ? 'Página lida.' : 'Falta uma página do diário.'}${j.uso.includes('concha') && falta(D, m) ? ' ' + falta(D, m) : ''}</span><span>${r !== undefined ? `${NOMES[chefe]}: caiu em ${relogio(r)}.` : liberada(j, chefe) ? `${NOMES[chefe]} espera.` : 'Algo espera no fim do caminho.'}</span>${pode && aceso ? `<button type="button" data-faz="viaja" data-v="${f}">Viajar para cá</button>` : ''}</li>`;
+      const total = D.esconde.length + D.travas.length, pegos = achou + D.travas.filter(t => m.travas.includes(t.id) && (t.premio === 'atalho' || m.pegou.includes(t.id))).length;
+      const barra = `<div class="conta" role="img" aria-label="Achados: ${pegos} de ${total}"><span style="width:${Math.round(pegos / total * 100)}%"></span></div><small class="achados">Achados: ${pegos} de ${total}</small>`;
+      return `<li class="${aceso ? 'aceso' : ''}"><b>${D.nome}</b>${barra}<span>Farolete ${aceso ? 'aceso' : 'apagado'}. Esconderijos: ${achou} de ${D.esconde.length}. Passagens abertas: ${D.travas.filter(t => m.travas.includes(t.id)).length} de ${D.travas.length}.${D.esconde.some(([q, , i]) => q === 'nicho' && !(m.tem as string[]).includes(i)) ? ' Um deles só aparece no escuro, onde a parede sopra frio.' : ''} ${m.paginas.includes(id) ? 'Página lida.' : 'Falta uma página do diário.'}${j.uso.includes('concha') && falta(D, m) ? ' ' + falta(D, m) : ''}</span><span>${r !== undefined ? `${NOMES[chefe]}: caiu em ${relogio(r)}.` : liberada(j, chefe) ? `${NOMES[chefe]} espera.` : 'Algo espera no fim do caminho.'}</span>${pode && aceso ? `<button type="button" data-faz="viaja" data-v="${f}">Viajar para cá</button>` : ''}</li>`;
     }).join('');
     const nota = j.recordes[2] === undefined ? 'A coroa do sino da Sineira liga um farolete ao outro. Ela ainda a usa.' : pode ? 'A coroa do sino ressoa, e a chama leva você a qualquer farolete aceso.' : 'Para viajar, pare junto a um farolete aceso.';
     return `<h2>Carta náutica</h2><p>${nota}</p><div class="mapa"></div><ol class="rota">${paradas}</ol>`;

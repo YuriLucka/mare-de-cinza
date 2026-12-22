@@ -219,7 +219,7 @@ class Rua extends Phaser.Scene {
     const m = this.mundo, f = m.f, vivo = f.estado !== 'morto' && !m.venceu;
     c.mostra({
       arma: f.arma, item: m.mochila.usa, itens: m.mochila.cinto[m.mochila.usa], frascos: f.frascos, pouca: f.chama < 40,
-      abrir: m.pertoDaReliquia ? 'pegar' : m.pertoDaArca ? 'abrir' : !(m instanceof Bairro) ? '' : m.trancado ? 'abrir' : m.sopro ? 'cobrir' : m.pertoDaPagina ? 'ler' : m.pertoDoFarolete ? 'acender' : m.noDescanso ? 'descansar' : '',
+      abrir: m.pertoDaReliquia || (m instanceof Bairro && m.premioPerto) ? 'pegar' : m.pertoDaArca ? 'abrir' : !(m instanceof Bairro) ? '' : m.trancado ? 'abrir' : m.sopro ? 'cobrir' : m.pertoDaPagina ? 'ler' : m.pertoDoFarolete ? 'acender' : m.noDescanso ? 'descansar' : '',
       lancar: m instanceof FimDoMundo && m.c.estado === 'agonia', jogando: vivo && !this.porteiro!.fechado && !this.abertura && !this.intro && !this.convite && !this.pausado,
     });
     this.avisoHa += dt; this.msg.classList.toggle('some', this.avisoHa > 6 || this.pausado || !vivo);
