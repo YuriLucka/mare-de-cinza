@@ -9,6 +9,7 @@ import { poeMarco } from './arte/passagens.js';
 import { compoe, desenhaRua, estacas } from './desenhoRua';
 import { graos } from './desenhoSalina';
 import { brilhoDoPremio } from './desenhoAchado';
+import { vidaDoBairro } from './desenhoVida';
 import { poeira, rain } from './arte/hud.js';
 import { BICHOS, MARCAS, type NomeBairro } from './jogo/bairros';
 import { RuaDoPorto } from './jogo/rua';
@@ -64,6 +65,7 @@ export function desenhaBairro(w: Bairro, b: any, coisas: Coisa[], luzes: number[
     }]);
     if (k > 0.55) luzes.push([q.x + q.lado * 12, q.y - 20 - q.alto, 28, 0.45]); else if (!morto) luzes.push([q.x, q.y - 16 - q.alto, q.tipo === 'lampadeiro' ? 46 : 28, q.tipo === 'lampadeiro' ? 0.4 : 0.14]);
   }
+  vidaDoBairro(w, b, coisas, luzes, t); // aves, ratos, fumaça, sombras nas janelas, o ar do faroleiro
   return clima;
 }
 

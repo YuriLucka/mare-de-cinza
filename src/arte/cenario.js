@@ -94,6 +94,8 @@ export function caisFinal(b, volta, semFarol) {
 // Material 0 é vazado: deixa ver a camada de trás.
 export const LARGA=1280,PORTA=1180;
 export const LUZ_LARGA=[[66,46,40,.5],[214,44,38,.45],[330,52,40,.5],[452,52,40,.5],[560,42,38,.45],[700,66,44,.5],[905,66,44,.5],[1010,46,38,.45],[1140,58,40,.5],[1220,58,40,.5],[1180,30,46,.35]];
+// casas da rua larga: x, largura, topo do telhado, estilo (os bairros vivos põem chaminés e gaivotas nelas)
+export const CASAS_DA_RUA=[[-8,58,0,0],[54,50,12,1],[108,62,4,2],[172,44,14,3],[220,60,0,4],[284,48,10,5],[334,52,6,3],[516,46,12,2],[564,56,2,1],[950,52,10,4],[1004,60,2,5]];
 export function ruaLarga(){
  const longe=new Buf(440,180);ceu(longe,0,440,92,236,20);
  for(let i=0,x=-6;x<440;i++){const w=10+H(i,8)*14,h=8+H(i,9)*16;longe.poly([[x,92],[x,82-h],[x+w/2,74-h],[x+w,82-h],[x+w,92]],'cloth',-.9);if(H(i,3)>.6)longe.rect(x+w/2-1,84-h,2,2,'win');x+=w-1}
@@ -102,7 +104,7 @@ export function ruaLarga(){
  meio.spr(330,84,boat);meio.spr(500,86,boat,{flip:true});meio.spr(650,84,popa);
  const b=new Buf(LARGA,180);cobbles(b,84,180);
  // casario, mercado, doca aberta e adro da igreja
- for(const[x,w,top,s]of[[-8,58,0,0],[54,50,12,1],[108,62,4,2],[172,44,14,3],[220,60,0,4],[284,48,10,5],[334,52,6,3],[516,46,12,2],[564,56,2,1],[950,52,10,4],[1004,60,2,5]])house(b,x,w,top,s);
+ for(const[x,w,top,s]of CASAS_DA_RUA)house(b,x,w,top,s);
  for(let i=0;i<3;i++){const x=396+i*40,c=['rust','cloth','oil'][i];for(const q of[x,x+32])b.rect(q,52,2,36,'wood',.3);b.rect(x,74,34,4,'wood',.8);b.rect(x,78,34,9,'wood',-.5);for(let j=0;j<36;j++)b.line(x-1+j,46,x-2+j*1.06,56+(j%6<3?2:0),1,c,j%12<6?.7:-.3);for(let j=0;j<5;j++)b.ell(x+5+j*6,72,2.4,2,j%2?'flesh':'bone',.1)}
  b.rect(622,76,326,10,'stone',.5);for(let x=622;x<948;x+=9)b.rect(x,77,1,9,'stone',-1);b.rect(621,74,328,3,'stone',1.2);for(let x=622;x<948;x++)if(H(x,3)>.5)b.rect(x,77,1,H(x,4)*6,'water',.1);
  for(const x of[640,700,770,840,905]){b.rect(x-2,60,4,15,'wood',.4);b.rect(x-3,58,6,3,'wood',1);if(x==700||x==905){b.rect(x-2,60,4,-0||1,'wood');aro(b,x,50);b.line(x,48,x,58,1,'bronze',.6)}}

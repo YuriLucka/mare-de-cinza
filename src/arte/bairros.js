@@ -1,6 +1,8 @@
 // Cenários dos bairros novos, em três camadas. Material 0 é vazado: deixa ver a camada de trás.
 import { Buf, H } from './pixel.js';
 import { ceu, house, cobbles, puddle, barril, corda } from './cenario.js';
+/** Casas das oficinas da doca: x, largura, topo do telhado, estilo. */
+export const CASAS_DA_DOCA = [[-8, 62, 2, 1], [96, 58, 10, 0], [212, 66, 0, 3]];
 export const LARGO = 1440;
 const PORTA = 1330;
 const camadas = () => [new Buf(460, 180), new Buf(830, 180), new Buf(LARGO, 180)];
@@ -27,7 +29,7 @@ export function docaSeca() {
     else b.p(x, y, 'wood', j % 8 === 7 ? -1.4 : off === 0 ? -1.2 : (H(fiada, (x + fiada * 37) >> 6, 4) - .5) * .9 + (j % 8 === 0 ? .4 : 0) - .1 - (off === 3 && j % 8 === 3 ? 1.2 : 0));
   }
   // 1: oficinas
-  for (const a of [[-8, 62, 2, 1], [96, 58, 10, 0], [212, 66, 0, 3]]) house(b, ...a);
+  for (const a of CASAS_DA_DOCA) house(b, ...a);
   b.rect(56, 50, 40, 3, 'wood', .8); for (const x of [58, 92]) b.rect(x, 52, 3, 34, 'wood', .3); for (let i = 0; i < 5; i++) b.line(62 + i * 6, 54, 62 + i * 6, 62 + H(i) * 8, 1, i % 2 ? 'oil' : 'bone', .2); // ferramentas penduradas
   for (let i = 0; i < 4; i++) b.rect(290, 82 - i * 5, 60 - i * 8, 4, 'wood', .6 - i * .1); // pilha de tábuas
   lampiao(b, 84, 52); lampiao(b, 262, 44);

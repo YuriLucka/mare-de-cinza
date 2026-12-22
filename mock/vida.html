@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: bairros com vida</title>
+<meta name="claude:search" content="Mock da Fase 4a de um jogo de ação gótico em pixel art: cada bairro ganha vida, com fumaça nas chaminés, gaivotas que fogem, ratos, sombras nas janelas, espuma, morcegos, gotas, bolhas e caranguejos, e o faroleiro soltando o ar frio ou tossindo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<style>:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 30px/1.1 "Jersey 15",system-ui,sans-serif;color:#f2c94c;margin:40px 0 6px}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}.cena{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.cena{grid-template-columns:1fr}}canvas{width:100%;image-rendering:pixelated;display:block;background:#000}ul{margin:0;padding-left:20px;color:#cfc6a4}li{margin:4px 0}</style>
+</head><body><main>
+<h1>Bairros com vida</h1>
+<p class="sub">Fase 4, primeira parte. Cada cena abaixo é o jogo de verdade, animado. O faroleiro anda sozinho de um lado para o outro para mostrar as aves fugindo. A segunda parte (inimigos novos e mini-chefes) vem num mock próprio, depois deste.</p>
+<h2>Rua do porto</h2><div class="cena"><canvas id="c-rua"></canvas><ul><li>Fumaça saindo das chaminés, deitada pelo vento do mar.</li><li>Gaivotas nos telhados e nas estacas da mureta. Chegue perto e elas voam.</li><li>O mar bate na mureta e joga espuma por cima.</li><li>Ratos atravessam rente às casas.</li><li>De vez em quando, um vulto passa numa janela acesa.</li></ul></div>
+<h2>Doca seca</h2><div class="cena"><canvas id="c-doca"></canvas><ul><li>Chaminés das oficinas fumegando.</li><li>Gaivotas nos telhados e no chão de tábuas.</li><li>Ratos e vultos nas janelas.</li></ul></div>
+<h2>Aqueduto</h2><div class="cena"><canvas id="c-aqueduto"></canvas><ul><li>Gotas caem dos arcos e espirram no chão.</li><li>Um bando de morcegos atravessa de tempos em tempos.</li><li>Ratos correndo junto à parede.</li></ul></div>
+<h2>Estrada do sal</h2><div class="cena"><canvas id="c-estrada"></canvas><ul><li>Corvos pousados no sal, bicando. Eles levantam voo quando o faroleiro chega.</li></ul></div>
+<h2>Fundo do mar</h2><div class="cena"><canvas id="c-fundo"></canvas><ul><li>Bolhas sobem das rachaduras do chão.</li><li>Caranguejos miúdos correm de lado.</li></ul></div>
+<h2>O faroleiro</h2><div class="cena"><canvas id="c-faroleiro"></canvas><ul><li>Parado, ele solta o ar frio pela boca.</li><li>Com a chama no fim (aqui, menos de um quarto), ele tosse fumaça.</li><li>As proporções dele não mudam: são só efeitos em volta.</li></ul></div>
+</main><script src="vida.js"></script></body></html>
