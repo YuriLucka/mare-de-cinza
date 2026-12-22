@@ -24,6 +24,7 @@ import './toque.css';
 import { dorme, liga, toca, trilha, calaTrilha, alternaSom, alternaMusica } from './sons';
 import { AMULETOS } from './jogo/amuletos';
 import { caminhoDepois, guarda, le, liberada, ondeParou, proxima, relogio, vence } from './jogo/jornada';
+import { mantemAcesa } from './tela';
 
 const PASSO = 1 / 60;
 const GUARDA = 0.14; // um botão apertado um pouco cedo ainda vale por este tempo
@@ -347,6 +348,7 @@ class Rua extends Phaser.Scene {
   }
 }
 
+mantemAcesa(); // no celular a tela não apaga no meio da luta
 const jogo = new Phaser.Game({
   type: Phaser.AUTO, parent: 'jogo', width: 320, height: 180, pixelArt: true, backgroundColor: '#0a1a22',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: Rua,
