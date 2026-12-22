@@ -69,6 +69,10 @@ export class Controles {
   }
   solta() { this.dedo = null; this.x = this.y = 0; this.devagar = false; this.anel.classList.remove('vivo', 'leve'); }
 
+  /** Só os botões das ações já ensinadas aparecem; os que acabaram de chegar piscam até o primeiro toque. Abrir e Pausa não dependem disso. */
+  libera(vale: (b: Botao) => boolean, nasce: (b: Botao) => boolean) {
+    for (const [n, b] of Object.entries(this.b) as [Botao, HTMLButtonElement][]) { if (n === 'abrir' || n === 'pausa') continue; b.classList.toggle('falta', !vale(n)); b.classList.toggle('nasce', nasce(n)); }
+  }
   /** Chamado a cada quadro; só mexe na página quando algo muda. */
   mostra(s: Estado) {
     const c = JSON.stringify(s); if (c === this.visto) return; this.visto = c;

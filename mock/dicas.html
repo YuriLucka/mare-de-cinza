@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: controles aos poucos</title>
+<meta name="claude:search" content="Mock da Fase 3 de um jogo de ação gótico em pixel art: cada controle é ensinado por uma dica curta na primeira vez que faz falta, e no celular os botões aparecem só depois de ensinados.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="toque.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 30px/1.1 "Jersey 15",system-ui,sans-serif;margin:44px 0 6px;color:#f2c94c}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}
+kbd{font:700 14px system-ui;background:#1d343c;color:#efe4bf;padding:1px 7px}
+#momentos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:18px}
+figure{margin:0}figcaption{color:#b9c2ac;margin-top:6px;font-size:15px}
+.tela{position:relative;container-type:inline-size;background:#000;overflow:hidden}.tela canvas{display:block;width:100%;image-rendering:pixelated}
+/* o cartão da dica: no alto, ao centro, fora do painel */
+.dica{position:absolute;left:62%;top:3cqw;transform:translateX(-50%);display:flex;align-items:center;gap:2.4cqw;max-width:54%;padding:1.6cqw 2.6cqw 1.6cqw 2cqw;background:#060a0fe8;border-left:4px solid #f2c94c;box-shadow:0 0 0 1px #335054;animation:entra .5s ease-out}
+.dica kbd{flex:none;font:700 max(15px,3.6cqw)/1 system-ui;padding:1.2cqw 1.8cqw;background:#1d343c;border-bottom:3px solid #0d1a1e}
+.dica p{margin:0;font-size:max(13px,2.7cqw);line-height:1.25}.dica b{display:block;color:#f2c94c;font-size:1.15em}
+.dica img{flex:none;width:44px;height:44px;image-rendering:pixelated}
+@keyframes entra{from{opacity:0;transform:translate(-50%,-8px)}}
+/* celular */
+.fone{width:864px;max-width:100%;overflow-x:auto;border:10px solid #111;border-radius:26px;background:#000}
+#telacel{position:relative;width:844px;height:390px;--x:0px;--y:0px;--u:2.1667px;--d:0px;--e:0px}
+#telacel canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#telacel .dica{left:60%;top:14px;max-width:420px;padding:10px 16px 10px 12px}#telacel .dica p{font-size:15px}
+.bt.nasce{animation:nasce 1.1s ease-in-out infinite alternate;opacity:1}
+@keyframes nasce{from{filter:drop-shadow(0 0 0 #f2c94c)}to{filter:drop-shadow(0 0 10px #f2c94c) brightness(1.25)}}
+.etapas{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 12px;color:#cfc6a4}.etapas label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+table{border-collapse:collapse;width:100%;max-width:900px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #24383d;vertical-align:top}th{color:#f2c94c;font-weight:700}td:first-child{white-space:nowrap}
+ul.lista{max-width:76ch;color:#cfc6a4;padding-left:20px}ul.lista li{margin:4px 0}
+</style></head><body><main>
+<h1>Controles aos poucos</h1>
+<p class="sub">Hoje o jogo começa com todas as teclas e todos os botões de uma vez. Na Fase 3 a Rua do porto vira o tutorial: cada ação aparece com um cartão curto na primeira vez que faz falta, e some quando você a usa.</p>
+<h2>1. No computador: um cartão com a tecla</h2>
+<p class="sub">O cartão fica no alto, sem cobrir o faroleiro nem o painel. As teclas funcionam sempre; o cartão só chega na hora certa.</p>
+<div id="momentos"></div>
+<h2>2. No celular: o botão nasce com a dica</h2>
+<p class="sub">Antes da dica, o botão não existe. Na hora dela, ele aparece aceso, pulsando, até ser tocado. Escolha o momento:</p>
+<div class="etapas" role="radiogroup" aria-label="Momento">
+<label><input type="radio" name="etapa" value="comeco"> Começo</label>
+<label><input type="radio" name="etapa" value="ponte"> Na ponte</label>
+<label><input type="radio" name="etapa" value="redeiro"> O Redeiro ataca</label>
+<label><input type="radio" name="etapa" value="tudo"> Fim da Rua</label>
+</div>
+<div class="fone"><div id="telacel" class="toque"><canvas id="cel"></canvas>
+<div id="controles"><div id="polegar"><i>Encoste o polegar aqui e arraste</i></div><div id="anel"><div id="pino"></div></div></div></div></div>
+<h2>3. A ordem na Rua</h2>
+<table><thead><tr><th>Quando</th><th>O que ensina</th></tr></thead><tbody>
+<tr><td>Começo</td><td>Andar</td></tr>
+<tr><td>Um Redeiro dormindo à frente</td><td>Passo leve (Shift; no celular, analógico de leve)</td></tr>
+<tr><td>Primeiro inimigo acordado, ou a ponte erguida</td><td>Atacar (J)</td></tr>
+<tr><td>Perto da ponte, depois de atacar</td><td>Forma (K): o arpão vira corrente</td></tr>
+<tr><td>Um inimigo prepara o golpe</td><td>Esquivar (Espaço)</td></tr>
+<tr><td>Perto de algo que se abre, pega ou lê</td><td>Abrir (E)</td></tr>
+<tr><td>Primeiro inimigo derrubado</td><td>Trocar arma (Q)</td></tr>
+<tr><td>Primeira vez que a chama cai abaixo da metade</td><td>Querosene (F)</td></tr>
+<tr><td>Primeira pancada levada</td><td>Usar item (G, e T para escolher)</td></tr>
+<tr><td>Primeira coisa pega do chão</td><td>Bolsa (I)</td></tr>
+<tr><td>Achou um segundo casaco</td><td>Casaco (C)</td></tr>
+</tbody></table>
+<h2>4. Regras</h2>
+<ul class="lista">
+<li>Cada dica aparece uma vez só. Usar a ação antes da dica também conta como aprendida.</li>
+<li>Quem já tem jogo salvo de antes começa com tudo liberado.</li>
+<li>Pausa e, depois da primeira coisa pega, Bolsa ficam sempre no celular.</li>
+<li>As Opções continuam com a lista completa de teclas.</li>
+</ul>
+</main><script src="dicas.js"></script></body></html>

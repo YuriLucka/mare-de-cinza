@@ -71,3 +71,11 @@
   .aparelho, .bt.chama { animation: none }
   .aparelho { transform: rotate(-90deg) }
 }
+
+/* botões ainda não ensinados não aparecem; o recém-chegado pisca até o primeiro toque */
+.bt.falta { display: none }
+.bt.nasce { opacity: 1; animation: nasce 1.1s ease-in-out infinite alternate }
+@keyframes nasce { from { filter: drop-shadow(0 0 0 #f2c94c) } to { filter: drop-shadow(0 0 10px #f2c94c) brightness(1.25) } }
+.toque #dica { top: calc(var(--y) + 28 * var(--u)); max-width: 420px; padding: 10px 16px 10px 12px }
+.toque #dica p { font-size: 15px }
+@media (prefers-reduced-motion: reduce) { .bt.nasce, #dica { animation: none } }

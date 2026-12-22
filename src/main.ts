@@ -28,6 +28,9 @@ import { mantemAcesa } from './tela';
 import { vista, ajustaVista } from './vista';
 import { MenuTitulo, desenhaTitulo, type Salvo } from './titulo';
 import { opcoes, aplica, PainelOpcoes } from './opcoes';
+import { DICAS, Professor, TODAS, type Acao as Licao, type Situacao } from './jogo/dicas';
+import { icone, type Icone } from './icones';
+import { FAROLEIRO } from './jogo/regras';
 
 const PASSO = 1 / 60;
 const GUARDA = 0.14; // um botão apertado um pouco cedo ainda vale por este tempo
@@ -144,7 +147,7 @@ class Rua extends Phaser.Scene {
     const f = this.mundo.f; if (this.abertura || this.intro || this.convite || f.estado === 'morto' || this.mundo.venceu || sim === this.pausado) return;
     if (!sim) this.guardaBolsa();
     if (sim) document.getElementById('lugar')!.hidden = true;
-    this.pausado = sim; this.fila.clear(); this.mostraPlacar();
+    this.pausado = sim; this.fila.clear(); this.mostraPlacar(); this.someDica();
   }
   // --- bolsa
   bolsa = new Bolsa({
@@ -154,7 +157,7 @@ class Rua extends Phaser.Scene {
   });
   abreBolsa(aba?: Aba) {
     if (this.pausado || this.porteiro?.fechado || this.travessia) return; this.pausa(true); if (!this.pausado) return; // na história, na apresentação e depois da queda não abre
-    this.placar.hidden = true; this.msg.hidden = true; this.input.keyboard!.disableGlobalCapture(); this.bolsa.abre(aba);
+    this.placar.hidden = true; this.msg.hidden = true; this.input.keyboard!.disableGlobalCapture(); this.bolsa.abre(aba); this.professor.usou('bolsa');
   }
   guardaBolsa() { if (!this.bolsa.aberta) return; this.msg.hidden = false; this.bolsa.esconde(); this.input.keyboard!.enableGlobalCapture(); }
   /** O botão do placar: continua, tenta de novo ou vai para a próxima fase. */
@@ -232,6 +235,44 @@ class Rua extends Phaser.Scene {
   menuTitulo = new MenuTitulo({ continua: () => this.continua(), novo: () => this.novoJogo(), opcoes: () => this.abreOpcoes() });
   painel = new PainelOpcoes();
   jogado = Number(cofre()?.getItem('mare-de-cinza-tempo')) || 0; // segundos de jogo, para o Continuar
+  // --- dicas: cada ação se ensina quando faz falta; quem tem jogo salvo de antes já sabe tudo
+  professor = new Professor(this.leDicas()); dicaVista: Licao | null = null; sabidas = this.professor.sabe.size; botoesVistos = '';
+  leDicas(): Licao[] {
+    try { const d = JSON.parse(cofre()?.getItem('mare-de-cinza-dicas') ?? 'null'); if (Array.isArray(d)) return d.filter((a): a is Licao => (TODAS as string[]).includes(a)); } catch { /* lê de novo abaixo */ }
+    return this.salvo() ? TODAS : TOQUE ? ['andar'] : []; // no celular, o aviso do polegar já ensina a andar
+  }
+  situacao(): Situacao {
+    const m = this.mundo, f = m.f, b = m instanceof Bairro ? m : null, perto = (x: number, d: number) => Math.abs(x - f.x) < d;
+    const todos = [...m.redeiros, ...(b?.bichos ?? [])], vivos = todos.filter(q => q.estado !== 'morto');
+    return {
+      dormindo: vivos.some(q => q.estado === 'parado' && perto(q.x, 150)), acordado: vivos.some(q => q.estado !== 'parado' && perto(q.x, 140)) || m.moreiasVivas.length > 0,
+      ponte: !!b?.travas.some(t => !t.aberta && t.arma === 'arpao' && perto(t.x, 110)), prepara: vivos.some(q => q.estado === 'prepara' && perto(q.x, 90)),
+      abrir: m.pertoDaArca || m.pertoDaReliquia || !!b && (!!b.premioPerto || b.pertoDaPagina || b.pertoDoFarolete), derrubou: todos.some(q => q.estado === 'morto'),
+      chamaBaixa: f.chama < FAROLEIRO.chama / 2 && f.frascos > 0, apanhou: f.estado === 'dor', pegou: m.mochila.novos.length > 0 || !!b?.pegando,
+      casacos: (['rede', 'cracas'] as string[]).some(c => (m.mochila.tem as string[]).includes(c)),
+    };
+  }
+  /** Tira o cartão da tela (pausa, título); ele volta sozinho quando o jogo segue. */
+  someDica() { document.getElementById('dica')!.hidden = true; this.dicaVista = null; }
+  /** Mostra o cartão da dica e libera os botões do celular; guarda o que foi aprendido. */
+  ensina(dt: number) {
+    const p = this.professor, vivo = this.mundo.f.estado !== 'morto' && !this.mundo.venceu;
+    if (vivo) p.passo(this.situacao(), dt);
+    const a = vivo ? p.atual : null;
+    if (a !== this.dicaVista) {
+      this.dicaVista = a; const el = document.getElementById('dica')!; el.hidden = !a;
+      if (a) {
+        const d = DICAS[a], ic: Partial<Record<Licao, Icone>> = { atacar: 'arpao', esquivar: 'esquiva', transformar: 'forma', querosene: 'frasco', trocarArma: 'trocar', usar: 'frasco', abrir: 'abrir', bolsa: 'bolsa' };
+        el.querySelector('kbd')!.textContent = TOQUE ? '' : d.tecla; const img = el.querySelector('img')!; if (TOQUE && ic[a]) img.src = icone(ic[a]); else img.removeAttribute('src');
+        el.querySelector('b')!.textContent = d.nome; el.querySelector('span')!.textContent = TOQUE && d.toque ? d.toque : d.texto;
+        el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; // o cartão entra de novo a cada dica
+      }
+    }
+    if (p.sabe.size !== this.sabidas) { this.sabidas = p.sabe.size; try { cofre()?.setItem('mare-de-cinza-dicas', JSON.stringify([...p.sabe])); } catch { /* sem espaço */ } }
+    const c = this.controles; if (!c) return;
+    const chave = [...p.sabe].join() + '|' + [...p.nasce].join(); if (chave === this.botoesVistos) return; this.botoesVistos = chave;
+    c.libera(bt => p.sabe.has(bt as Licao), bt => p.nasce.has(bt as Licao));
+  }
   convida() { if (!location.hash) this.abreTitulo(); }
   /** Tem o que continuar: já viu a história ou já venceu alguém. */
   salvo(): Salvo | null {
@@ -242,7 +283,7 @@ class Rua extends Phaser.Scene {
   }
   abreTitulo() {
     this.convite = true; this.abertura = null; this.intro = null; this.travessia = null; this.placar.hidden = true; this.historia.hidden = true; this.msg.textContent = '';
-    document.getElementById('lugar')!.hidden = true; calaTrilha(); this.menuTitulo.abre(this.salvo());
+    document.getElementById('lugar')!.hidden = true; calaTrilha(); this.someDica(); this.menuTitulo.abre(this.salvo());
   }
   voltaAoTitulo() { this.guardaBolsa(); this.salva(); this.pausado = false; this.mostraPlacar(); this.abreTitulo(); }
   continua() {
@@ -251,6 +292,7 @@ class Rua extends Phaser.Scene {
   }
   novoJogo() {
     if (this.salvo()) { this.jornada = le(undefined); guarda(this.jornada, cofre()); this.jogado = 0; try { cofre()?.removeItem('mare-de-cinza-intro'); } catch { /* sem cofre */ } }
+    this.professor = new Professor(TOQUE ? ['andar'] : []); this.sabidas = -1; this.botoesVistos = ''; // jogo novo: as dicas voltam
     this.menuTitulo.fecha(); this.conta();
   }
   abreOpcoes() {
@@ -352,14 +394,16 @@ class Rua extends Phaser.Scene {
       this.resto -= PASSO;
       const f = this.mundo.f, { estado, arma, casaco } = f, w = this.mundo;
       if (this.fila.has('abrir') && w instanceof Bairro && estado === 'livre' && w.noDescanso && !w.ponto && !w.sopro && !w.pertoDaPagina) { this.fila.delete('abrir'); this.abreBolsa('farolete'); this.resto = 0; return; }
-      this.mundo.passo(this.chegada ? this.saiDaPassagem() : this.entrada(), PASSO);
+      const ent = this.chegada ? this.saiDaPassagem() : this.entrada(); this.mundo.passo(ent, PASSO);
+      if (!this.chegada && (ent.x || ent.y)) { this.professor.usou('andar'); if (ent.devagar) this.professor.usou('leve'); }
+      for (const a of this.fila.keys()) this.professor.usou(a === 'trocarItem' ? 'usar' : a); // apertar já conta como aprendido
       // consome só o que foi aceito: dois botões no mesmo quadro não se anulam
       const aceita = f.arma !== arma ? 'trocarArma' : f.casaco !== casaco ? 'casaco' : f.estado !== estado ? ACEITA[f.estado] : undefined;
       if (aceita) this.fila.delete(aceita);
       if (estado === 'livre') for (const a of ['usar', 'trocarItem', 'abrir'] as const) this.fila.delete(a); // valem uma vez só
       for (const [a, t] of this.fila) t <= PASSO ? this.fila.delete(a) : this.fila.set(a, t - PASSO);
     }
-    this.acabou(dt);
+    this.acabou(dt); this.ensina(dt);
     if (this.chegada && (this.chegada.t += dt) > 1.3) this.chegada = null;
     const m = this.mundo, vivo = m.f.estado !== 'morto' && !m.venceu;
     const tensao = m instanceof Bairro ? Number(m.emLuta) : m instanceof FimDoMundo ? m.fase - 1 : Number(!!(m as Arena).fase2);
