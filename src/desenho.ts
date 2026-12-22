@@ -18,6 +18,7 @@ import { desenhaPremio, avisoNoPainel } from './desenhoAchado';
 import { Bairro, PEGA, AVISO } from './jogo/bairro';
 import type { Mochila } from './jogo/itens';
 import { desenhaBairro, frenteDoBairro, arDoBairro } from './desenhoBairro';
+import { neblina, desenhaRaio, relampago } from './clima';
 import { Cisterna } from './jogo/aguadeiro';
 import { desenhaAguadeiro, fundoCisterna } from './desenhoAguadeiro';
 import { Salina } from './jogo/salina';
@@ -30,7 +31,10 @@ import { FAROLEIRO, REDEIRO, MOREIA, SINEIRA, NAUFRAGADOR, AGUADEIRO, VIUVA, CTH
 const fundo: any = rua(), estreito: any = new Buf(320, 180);
 // a tela larga do celular: bairros desenham direto nela; arenas desenham em 320 e são coladas no meio
 let largo: any = new Buf(320, 180), b: any = estreito;
-let faiscas: { x: number; y: number; vx: number; vy: number; t: number; m: string }[] = [];
+/** chao: onde o pedaço para e fica (os restos); sem chao, a faísca some no ar. */
+let faiscas: { x: number; y: number; vx: number; vy: number; t: number; m: string; chao?: number; b?: number; g?: number }[] = [];
+/** Manchas no chão onde alguém caiu: somem devagar. */
+let manchas: { x: number; y: number; t: number; m: string; r: number }[] = [];
 let cortes: { x: number; y: number; t: number; a: number }[] = [], entrePo = 0, emEsquiva = false;
 let rastro: { x: number; y: number; lado: number }[] = [], achou = 0, ultimo: unknown;
 const FAISCAS: Partial<Record<Evento['som'], [number, string]>> = { acerto: [12, 'bone'], dor: [14, 'ember'], revide: [12, 'fire'], querosene: [12, 'fire'], caiu: [22, 'flesh'] };
@@ -38,6 +42,22 @@ const FAISCAS: Partial<Record<Evento['som'], [number, string]>> = { acerto: [12,
 export function efeitos(evs: Evento[]) {
   for (const e of evs) {
     if (e.som === 'acerto') cortes.push({ x: e.x, y: e.y - 16, t: 0, a: (Math.random() - 0.5) * 1.2 });
+    if (e.som === 'acerto' && e.mat) { // o golpe espirra para o lado em que empurra: luz do corte e um pouco do que o inimigo é feito
+      const lado = e.lado ?? 1, n = e.forte ? 16 : 9;
+      for (let i = 0; i < n; i++) {
+        const a = (lado > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.5, v = 50 + Math.random() * (e.forte ? 110 : 70), luz = i % 3 === 0;
+        faiscas.push({ x: e.x, y: e.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 25, t: luz ? 0.18 : 0.6 + Math.random() * 0.3, m: luz ? 'hot' : e.mat, chao: luz ? undefined : e.y + (Math.random() - 0.5) * 8, b: luz ? 3 : 1.6, g: luz ? 60 : 260 });
+      }
+      continue;
+    }
+    if (e.som === 'caiu' && e.mat) { // quem cai se desfaz em pedaços que ficam um tempo no chão
+      for (let i = 0; i < 26; i++) {
+        const a = -Math.PI * Math.random(), v = 30 + Math.random() * 80;
+        faiscas.push({ x: e.x + (Math.random() - 0.5) * 10, y: e.y - 6 - Math.random() * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: 2.4 + Math.random(), m: e.mat, chao: e.y + (Math.random() - 0.5) * 10, b: 1 + Math.random(), g: 280 });
+      }
+      manchas.push({ x: e.x, y: e.y, t: 0, m: e.mat, r: 9 + Math.random() * 4 });
+      continue;
+    }
     const [n, m] = FAISCAS[e.som] ?? [0, ''];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.28, v = 20 + Math.random() * 60;
@@ -74,6 +94,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   if (!bairro) b.copy(w instanceof Arena ? (w.fase2 || w.s.estado === 'morta' ? fundoProfano : fundoArena) : w instanceof CemiterioDeNavios ? fundoCemiterio : w instanceof Cisterna ? fundoCisterna : w instanceof Salina ? fundoSalina : w instanceof FimDoMundo ? fundoCthulhu : fundo);
   if (w instanceof Arena) { luzes.length = 0; luzes.push(...treme(LUZES.nave)); desenhaArena(w, b, coisas, luzes, t); }
   let feixe: object | undefined, escuro = 1, brilho = 1; if (clima) { escuro = clima.escuro; brilho = clima.brilho; penumbra += ((w.coberta ? 1 : 0) - penumbra) * Math.min(1, dt * 7); brilho *= 1 - penumbra * 0.65; escuro *= 1 - penumbra * 0.45; } // brilho da lanterna: cai quando ela é abafada
+  if (bairro) escuro *= 1 + relampago(bairro.def.id, t) * 3; // o relâmpago acende a rua inteira por um instante
   if (w instanceof CemiterioDeNavios) { luzes.length = 0; luzes.push(...LUZES.lama); feixe = desenhaNaufragador(w, b, coisas, luzes, t); if (w.abafada) brilho = 0.4; escuro = w.fase2 ? 0.35 : 1; }
   if (w instanceof Cisterna) { luzes.length = 0; luzes.push(...LUZES.cisterna); desenhaAguadeiro(w, b, coisas, luzes, t); if (w.apagada > 0) brilho = 1 - Math.min(1, w.apagada) * 0.6; }
 
@@ -141,8 +162,12 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   cinema.extra?.(b, coisas, luzes);
   coisas.sort((p, q) => p[0] - q[0]).forEach(c => c[1]());
 
+  manchas = manchas.filter(m => { m.t += dt; const k = Math.min(1, m.t * 4), some = Math.max(0, (m.t - 3) / 2); for (let y = -3; y <= 3; y++) for (let x = -m.r; x <= m.r; x++) { if ((x / m.r) ** 2 + (y / 3) ** 2 > k || H(x + 40, y + 9, Math.floor(m.x)) < some) continue; b.p(m.x + x, m.y + y, m.m, -0.4); } return m.t < 5; });
   faiscas = faiscas.filter(p => {
-    p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; b.p(p.x, p.y, p.m, 2);
+    p.t -= dt;
+    if (p.chao !== undefined && p.y >= p.chao && p.vy > 0) { p.y = p.chao; p.vx *= 0.6; p.vy = p.vy > 40 ? -p.vy * 0.25 : 0; } // quica e assenta
+    if (p.vy !== 0 || p.chao === undefined) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g ?? 120) * dt; }
+    if (p.t > 0.5 || H(Math.floor(p.x), Math.floor(p.t * 20)) < p.t * 2) b.p(p.x, p.y, p.m, p.b ?? 2); // some aos poucos
     return p.t > 0;
   });
 
@@ -163,7 +188,7 @@ export function desenha(g: CanvasRenderingContext2D, w: Mundo, t: number, dt: nu
   const s = opcoes.tremor ? Math.round(w.tremor) : 0; // há quem enjoe: as opções desligam o tremor
   if (s) g.drawImage(g.canvas, Math.round((H(t * 60, 1) - 0.5) * s), Math.round((H(t * 60, 2) - 0.5) * s));
   g.setTransform(vista.w / 320, 0, 0, 1, 0, 0); // chuva, poeira e películas cobrem a tela toda
-  if (bairro) arDoBairro(g, bairro, t);
+  if (bairro) { neblina(g, bairro.def.id, t, cam); arDoBairro(g, bairro, t); desenhaRaio(g, bairro.def.id, t); }
   else if (w instanceof Salina) arDaSalina(g, w, t);
   else if (w instanceof Arena && w.fase2) peliculaDeSangue(g, w, t);
   else if (w instanceof Arena) poeira(g, t);

@@ -4,7 +4,7 @@ import { Mundo, limita, type Alvo, type Entrada } from './mundo';
 import { RUA as C, FAROLEIRO, REDEIRO } from './regras';
 import { AMULETOS, type Amuleto } from './amuletos';
 import { MATERIAIS, PECAS, type Material, type Consumivel, type Item, type Mochila, type Peca } from './itens';
-import { ALTURA, BAIRROS, BICHOS, CASCO, DEIXA, MARCAS, MINI, MORTE_MINI, PESADO, ehMini, submersa, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
+import { ALTURA, BAIRROS, BICHOS, CASCO, DEIXA, MARCAS, MATERIA, MINI, MORTE_MINI, PESADO, ehMini, submersa, type Bairro0, type Trava, type Esconderijo, type NomeBairro, type Tipo } from './bairros';
 
 export type EstadoB = 'parado' | 'persegue' | 'prepara' | 'golpe' | 'volta' | 'presa' | 'atordoado' | 'morto';
 export interface Bicho extends Alvo {
@@ -269,13 +269,14 @@ export class Bairro extends Mundo {
     }
     super.fere(r, dano, impacto, revide);
   }
+  protected sangue(r: Alvo) { return 'tipo' in r ? MATERIA[(r as Bicho).tipo] : super.sangue(r); }
   protected reage(r: Alvo, impacto: number) {
     if (!('tipo' in r)) return super.reage(r, impacto);
     const q = r as Bicho, S = BICHOS[q.tipo]; if (q.estado === 'morto') return;
     if (q.estado === 'prepara') q.impacto += impacto * 0.6;
     if (q.estado === 'parado') this.vai(q, 'persegue');
     if (q.vida <= 0) {
-      this.vai(q, 'morto'); this.som('caiu', q.x, q.y); q.acertou = false;
+      this.vai(q, 'morto'); this.som('caiu', q.x, q.y, { mat: this.sangue(q) }); q.acertou = false;
       this.larga(DEIXA[q.tipo]); this.sobra(q);
       if (ehMini(q.tipo)) { this.msg = `${MINI[q.tipo].nome} caiu.`; this.tremor = Math.max(this.tremor, 4); }
       if (q.tipo === 'salgado') this.marca('sal', q.x, q.y, q);

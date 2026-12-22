@@ -3,7 +3,7 @@ import { Musica } from './musica';
 
 // Sons sintetizados na hora, sem arquivo de áudio: [tipo, frequência inicial, final, duração, volume, atraso?, ataque?]
 type Nota = [OscillatorType | 'ruido', number, number, number, number, number?, number?];
-type Extra = 'vitoria' | 'derrota' | 'reliquia' | 'golpeArpao' | 'golpeGancho' | 'golpeRemo' | 'golpeAncora' | 'golpeCroque' | 'golpeMatraca' | 'pesado';
+export type Extra = 'passoPedra' | 'passoTabua' | 'passoAgua' | 'passoSal' | 'passoLodo' | 'trovao' | 'gaivota' | 'rangido' | 'bolha' | 'vitoria' | 'derrota' | 'reliquia' | 'golpeArpao' | 'golpeGancho' | 'golpeRemo' | 'golpeAncora' | 'golpeCroque' | 'golpeMatraca' | 'pesado';
 const NOTAS: Record<Som | Extra, Nota[]> = {
   profana: [['sine', 330, 160, 4, 0.3], ['sine', 466, 233, 3.6, 0.16], ['sawtooth', 55, 41, 3.2, 0.12], ['ruido', 180, 60, 3, 0.35]], // o sino desafina: trítono que afunda
   gota: [['sine', 1500, 420, 0.09, 0.07], ['sine', 2400, 900, 0.05, 0.03, 0.02]],
@@ -51,6 +51,16 @@ const NOTAS: Record<Som | Extra, Nota[]> = {
   coracao: [['sine', 62, 40, 0.16, 0.4], ['sine', 54, 36, 0.3, 0.2, 0.18]],
   mordida: [['ruido', 1800, 500, 0.14, 0.3], ['sawtooth', 210, 90, 0.16, 0.12]],
   caiu: [['sawtooth', 130, 40, 0.6, 0.2], ['ruido', 500, 90, 0.6, 0.3], ['sine', 50, 28, 1.6, 0.4], ['ruido', 200, 50, 2, 0.25, 0.2, 0.2]],
+  // passos: baixos, para soar por baixo de tudo; cada chão com a sua cor
+  passoPedra: [['ruido', 1600, 500, 0.06, 0.09], ['sine', 120, 70, 0.05, 0.05]],
+  passoTabua: [['ruido', 700, 260, 0.08, 0.1], ['triangle', 180, 120, 0.07, 0.06], ['triangle', 240, 230, 0.12, 0.012, 0.03]], // a tábua range de leve
+  passoAgua: [['ruido', 2400, 700, 0.12, 0.08], ['ruido', 900, 300, 0.16, 0.05, 0.04], ['sine', 900, 400, 0.05, 0.02, 0.06]],
+  passoSal: [['ruido', 4200, 2600, 0.09, 0.07], ['ruido', 3000, 1800, 0.07, 0.04, 0.05]], // sal que estala
+  passoLodo: [['ruido', 300, 90, 0.16, 0.12], ['sine', 90, 50, 0.12, 0.05]],
+  trovao: [['ruido', 160, 40, 2.6, 0.55, 0, 0.08], ['ruido', 500, 90, 0.5, 0.3], ['sine', 48, 30, 2.4, 0.25, 0.1, 0.2], ['ruido', 220, 50, 1.6, 0.3, 0.6, 0.3]],
+  gaivota: [['sine', 1500, 1100, 0.22, 0.04], ['sine', 1700, 1150, 0.3, 0.035, 0.28], ['sine', 1600, 1000, 0.4, 0.03, 0.62]],
+  rangido: [['sawtooth', 110, 135, 0.6, 0.03, 0, 0.2], ['sawtooth', 160, 140, 0.5, 0.02, 0.3, 0.2]], // madeira velha cedendo
+  bolha: [['sine', 300, 900, 0.07, 0.05], ['sine', 400, 1200, 0.06, 0.03, 0.1]],
   vitoria: [['sine', 196, 196, 3, 0.12, 0, 0.3], ['sine', 294, 294, 3, 0.1, 0.1, 0.3], ['sine', 392, 392, 3, 0.09, 0.2, 0.3], ['sine', 466, 440, 3.2, 0.08, 0.4, 0.6], ['sine', 330, 326, 3.5, 0.14, 0.9]], // acorde que se resolve e um sino ao longe
   derrota: [['sawtooth', 110, 55, 2.6, 0.08, 0, 0.2], ['sine', 220, 104, 2.4, 0.1, 0.1], ['sine', 165, 78, 2.8, 0.08, 0.25]],
 };
@@ -86,6 +96,32 @@ export function volumes(m: number, e: number) { volMusica = m; volEfeitos = e; p
 function poeVolumes() {
   if (!ctx) return; const m = semMusica ? 0 : volMusica / 0.7, e = volEfeitos / 0.8;
   musica.gain.value = m; efeitos.gain.value = e; ecoMusica.gain.value = 0.28 * m; eco.gain.value = 0.28 * e;
+}
+
+// Ambiente: um fundo contínuo por lugar, feito do mesmo ruído, que muda de cor e respira devagar.
+/** filtro, frequência, volume, respiração por segundo, quanto respira. */
+type Fundo = [BiquadFilterType, number, number, number, number];
+const FUNDOS: Record<string, Fundo[]> = {
+  rua: [['lowpass', 380, 0.12, 0.09, 0.85], ['bandpass', 1400, 0.02, 0.13, 0.6]], // o mar batendo na mureta, e a espuma
+  doca: [['lowpass', 220, 0.08, 0.05, 0.4], ['bandpass', 700, 0.025, 0.21, 0.7]], // casco grande, vento passando pelas frestas
+  aqueduto: [['lowpass', 140, 0.11, 0.03, 0.3], ['bandpass', 2600, 0.008, 0.4, 0.9]], // água correndo longe, o túnel zumbindo
+  estrada: [['bandpass', 800, 0.07, 0.17, 0.9], ['highpass', 3000, 0.015, 0.23, 0.8]], // vento cortando o sal
+  fundo: [['lowpass', 90, 0.16, 0.04, 0.5]], // a pressão do fundo do mar
+};
+let fundoAtual = '', fundoNos: { src: AudioBufferSourceNode; g: GainNode; o: OscillatorNode }[] = [];
+/** Troca o ambiente com um cruzamento de dois segundos; vazio cala. */
+export function ambiente(lugar: string) {
+  if (!ctx || lugar === fundoAtual) return; fundoAtual = lugar; const t = ctx.currentTime;
+  for (const n of fundoNos) { n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value, t); n.g.gain.linearRampToValueAtTime(0, t + 2); n.src.stop(t + 2.1); n.o.stop(t + 2.1); }
+  fundoNos = [];
+  for (const [tipo, freq, vol, resp, fundo] of FUNDOS[lugar] ?? []) {
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain();
+    src.buffer = ruido; src.loop = true; f.type = tipo; f.frequency.value = freq; f.Q.value = tipo === 'bandpass' ? 0.8 : 0.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 2);
+    o.frequency.value = resp; og.gain.value = vol * fundo; o.connect(og).connect(g.gain); // a respiração sobe e desce o volume
+    src.connect(f).connect(g).connect(efeitos); src.start(t, Math.random() * 2); o.start(t);
+    fundoNos.push({ src, g, o });
+  }
 }
 
 // Música: uma faixa composta por lugar (musica.ts). tensao: 0 calma, 1 tensa, 2 desespero, -1 só o fundo.

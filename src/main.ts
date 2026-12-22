@@ -2,6 +2,9 @@ import * as Phaser from 'phaser';
 import { dicaMorte } from './jogo/preparo';
 import { Mundo, type Entrada, type EstadoF } from './jogo/mundo';
 import { Bairro } from './jogo/bairro';
+/** O som do passo em cada bairro, e um ruído solto que aparece de vez em quando. */
+const PASSOS = { rua: 'passoPedra', doca: 'passoTabua', aqueduto: 'passoAgua', estrada: 'passoSal', fundo: 'passoLodo' } as const;
+const AVULSOS: Record<string, 'gaivota' | 'rangido' | 'gota' | 'bolha' | undefined> = { rua: 'gaivota', doca: 'rangido', aqueduto: 'gota', fundo: 'bolha' };
 import { RuaDoPorto } from './jogo/rua';
 import { Arena } from './jogo/arena';
 import { CemiterioDeNavios } from './jogo/naufragador';
@@ -21,7 +24,8 @@ import { Travessia, type Meio } from './travessia';
 const REGIAO: Record<Fase, number> = { 1: 0, 2: 0, 7: 1, 3: 1, 8: 2, 4: 2, 9: 3, 5: 3, 10: 4, 6: 4 };
 import { ENTRADAS, saidaDe } from './desenhoPassagens';
 import './toque.css';
-import { dorme, liga, toca, trilha, calaTrilha, alternaSom, alternaMusica } from './sons';
+import { dorme, liga, toca, trilha, calaTrilha, alternaSom, alternaMusica, ambiente } from './sons';
+import { trovoou } from './clima';
 import { AMULETOS } from './jogo/amuletos';
 import { caminhoDepois, guarda, le, liberada, ondeParou, proxima, relogio, vence } from './jogo/jornada';
 import { mantemAcesa } from './tela';
@@ -281,7 +285,20 @@ class Rua extends Phaser.Scene {
     const s = Math.round(this.jogado), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
     return { onde: NOMES[ondeParou(j)], lugares: ORDEM.filter(f => this.aberta(f)).length, tempo: h ? `${h}h ${m}min` : `${m}min` };
   }
+  /** O som do lugar: o fundo contínuo, os passos conforme o chão, o trovão depois do raio e um ruído solto de vez em quando. */
+  private ar(dt: number) {
+    const m = this.mundo, agora = performance.now() / 1000, antes = this.relogio || agora; this.relogio = agora;
+    const id = m instanceof Bairro ? m.def.id : '';
+    ambiente(m.f.estado === 'morto' || m.venceu ? '' : id);
+    if (m instanceof Bairro && trovoou(m.def.id, antes, agora)) toca('trovao', 60 + Math.random() * 200);
+    const f = m.f, chao = m instanceof Bairro ? PASSOS[m.def.id] : m instanceof Cisterna ? 'passoAgua' : m instanceof Salina ? 'passoSal' : m instanceof CemiterioDeNavios || m instanceof FimDoMundo ? 'passoLodo' : 'passoPedra';
+    const cam = m instanceof Bairro ? m.cam : 0;
+    if (f.andando && f.estado === 'livre') { if ((this.entrePassos -= dt) <= 0) { this.entrePassos = 0.3; toca(chao, f.x - cam); } } else this.entrePassos = 0.08;
+    if (id && (this.avulso -= dt) <= 0) { this.avulso = 5 + Math.random() * 9; const s = AVULSOS[id]; if (s) toca(s, Math.random() * 320); }
+  }
+  private relogio = 0; private entrePassos = 0; private avulso = 4;
   abreTitulo() {
+    ambiente('');
     this.convite = true; this.abertura = null; this.intro = null; this.travessia = null; this.placar.hidden = true; this.historia.hidden = true; this.msg.textContent = '';
     document.getElementById('lugar')!.hidden = true; calaTrilha(); this.someDica(); this.menuTitulo.abre(this.salvo());
   }
@@ -415,7 +432,7 @@ class Rua extends Phaser.Scene {
     const cam = m instanceof Bairro ? m.cam : 0, arma = m.f.arma;
     for (const e of evs) { toca(e.som, e.x - cam, arma); if (e.som === 'acerto' && (arma === 'ancora' || arma === 'remo')) toca('pesado', e.x - cam); }
     if (evs.some(e => e.som === 'achado') && m.pegou && !this.reliquiaSoou) { this.reliquiaSoou = true; toca('reliquia'); }
-    efeitos(evs);
+    efeitos(evs); this.ar(dt);
     if (TOQUE && opcoes.vibra) { if (evs.some(e => e.som === 'dor')) navigator.vibrate?.(45); else if (evs.some(e => e.som === 'acerto')) navigator.vibrate?.(12); } // o golpe chega na mão
     // aparelho lento desenha um quadro sim, um não; a luta continua no mesmo passo
     this.semDesenho += dt; this.pula = !this.pula && this.custo > 12;

@@ -1,7 +1,7 @@
 // Simulação do combate, sem desenho nem teclado: dá para testar sozinha.
 import { AMULETOS, EFEITO, type Amuleto } from './amuletos';
 import { efeitos, novaMochila, CONSUMIVEIS, type Casaco, type Mochila } from './itens';
-import { CINTO, QUEIMA, SALA, FAROLEIRO, REVIDE, GOLPES, TROCA, COSTAS, REDEIRO, MOREIA, BARULHO, MORTE, HABILIDADE, type Arma, type Golpe } from './regras';
+import { CINTO, QUEIMA, SALA, FAROLEIRO, REVIDE, GOLPES, TROCA, COSTAS, REDEIRO, MOREIA, BARULHO, MORTE, HABILIDADE, IMPACTO, type Arma, type Golpe } from './regras';
 
 /** Perigo marcado no chão: avisa, depois age. faixa: linha inteira em y; agarra, puxa, fere: círculo. */
 export interface Perigo { tipo: 'faixa' | 'agarra' | 'puxa' | 'fere'; x: number; y: number; r: number; prepara: number; dano: number; t: number; feita: boolean }
@@ -10,7 +10,8 @@ export type Lado = 1 | -1;
 export type EstadoF = 'livre' | 'ataque' | 'troca' | 'esquiva' | 'dor' | 'bebendo' | 'abrindo' | 'morto';
 export type EstadoR = 'parado' | 'persegue' | 'prepara' | 'golpe' | 'volta' | 'atordoado' | 'morto';
 export type Som = 'profana' | 'gota' | 'agarra' | 'olhar' | 'engole' | 'arrasta' | 'corte' | 'acerto' | 'revide' | 'dor' | 'esquiva' | 'troca' | 'corrente' | 'arca' | 'achado' | 'querosene' | 'aviso' | 'morte' | 'caiu' | 'sino' | 'onda' | 'pancada' | 'ouviu' | 'varre' | 'lente' | 'clarao' | 'estaca' | 'agua' | 'jato' | 'barril' | 'ralo' | 'cristal' | 'vento' | 'pranto' | 'rugido' | 'coracao' | 'mordida' | 'ondas';
-export interface Evento { som: Som; x: number; y: number }
+/** lado: para onde o golpe empurra; forte: golpe pesado ou de morte; mat: do que é feito quem apanhou (faíscas e restos). */
+export interface Evento { som: Som; x: number; y: number; lado?: number; forte?: boolean; mat?: string }
 
 export interface Faroleiro {
   x: number; y: number; lado: Lado; estado: EstadoF; t: number;
@@ -164,7 +165,9 @@ export class Mundo {
 
   /** Limites por onde se anda. */
   protected get sala() { return SALA; }
-  protected som(som: Som, x = this.f.x, y = this.f.y) { this.eventos.push({ som, x, y }); }
+  protected som(som: Som, x = this.f.x, y = this.f.y, mais: Partial<Evento> = {}) { this.eventos.push({ som, x, y, ...mais }); }
+  /** Do que é feito quem apanhou: muda a cor do que espirra. */
+  protected sangue(_r: Alvo): string { return 'sangue'; }
   protected muda(estado: EstadoF) { this.f.estado = estado; this.f.t = 0; }
   protected gasta(v: number) { this.f.folego = Math.max(0, this.f.folego - v); this.f.cansaco = FAROLEIRO.esperaFolego; }
 
@@ -345,7 +348,9 @@ export class Mundo {
     const f = this.f, costas = Math.sign(r.x - f.x) === r.lado, E = this.ef, d = dano * (costas ? COSTAS * E.costas : 1) * this.multiplica() * E.dano * (r.pesado ? 1 : E.lodo);
     r.vida -= d; r.flash = 0.12; r.impacto += impacto;
     this.soa(BARULHO.acerto);
-    this.congela = 0.05; this.tremor = costas ? 3 : 2; this.som('acerto', r.x, r.y);
+    const pesado = f.arma === 'ancora' || f.arma === 'remo', fim = r.vida <= 0; // o golpe pesado e o que mata seguram a tela por mais tempo
+    this.congela = fim ? IMPACTO.morte : pesado || costas ? IMPACTO.pesado : IMPACTO.leve; this.tremor = fim ? 4 : pesado ? 3.5 : costas ? 3 : 2;
+    this.som('acerto', r.x, r.y, { lado: Math.sign(r.x - f.x) || f.lado, forte: pesado || costas || fim, mat: this.sangue(r) });
     const volta = Math.min(f.recuperavel, d * REVIDE.porDano * revide * E.revide);
     if (volta > 0) { f.chama += volta; f.recuperavel -= volta; f.janela = Math.max(f.janela, 0.8); this.som('revide'); }
     this.reage(r, impacto);
@@ -358,7 +363,7 @@ export class Mundo {
     if (r.estado === 'prepara') r.impacto += impacto * 0.6; // interromper a preparação desequilibra mais
     if (r.estado === 'parado') r.estado = 'persegue';
     if (r.vida <= 0) {
-      r.estado = 'morto'; r.t = 0; this.som('caiu', r.x, r.y);
+      r.estado = 'morto'; r.t = 0; this.som('caiu', r.x, r.y, { mat: this.sangue(r) });
       this.frascos.push({ x: limita(r.x, this.sala.x0 + 8, this.sala.x1 - 8), y: r.y }); this.larga('ferro');
       if (!this.arca.aberta) this.msg = 'Ele deixou querosene. Equipamento, só na arca: chegue perto e aperte E.';
     } else if (r.impacto >= REDEIRO.equilibrio) { r.impacto = 0; r.estado = 'atordoado'; r.t = 0; }

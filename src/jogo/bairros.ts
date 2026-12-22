@@ -87,6 +87,11 @@ export const MINI: Record<Mini, { nome: string; deixa: Amuleto }> = {
   moleiro: { nome: 'O Moleiro', deixa: 'mo' }, maeCoral: { nome: 'A Mãe-coral', deixa: 'ramo' },
 };
 export const MORTE_MINI = 2.6;
+/** Do que é feito cada um: a cor do que espirra no golpe e dos restos no chão. */
+export const MATERIA: Record<Tipo, string> = {
+  lampadeiro: 'ember', caranguejo: 'rust', afogado: 'water', sanguessuga: 'sangue', salgado: 'sal', ave: 'sal', devoto: 'contra', cria: 'kraken',
+  arpoador: 'sangue', calafate: 'oil', enguia: 'kraken', espantalho: 'sal', abissal: 'abismo', peixeiro: 'sangue', contramestre: 'rust', lavadeira: 'water', moleiro: 'sal', maeCoral: 'sangue',
+};
 /** O golpe pesado do mini-chefe só acerta depois deste instante do movimento: dá para ver e sair. */
 export const PESADO = 0.12;
 export const ehMini = (t: Tipo): t is Mini => Object.hasOwn(MINI, t);

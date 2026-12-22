@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maré de Cinza: golpes com peso, ar e som</title>
+<meta name="claude:search" content="Mock da Fase 5 de um jogo de ação gótico em pixel art: golpes que param a tela e espirram para o lado certo, restos no chão, neblina e relâmpagos em cada bairro, passos conforme o chão e o som de fundo de cada lugar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Jersey+15&display=swap">
+<style>:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#05080c;color:#efe4bf;font:17px/1.5 "Alegreya Sans",system-ui,sans-serif}main{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+h1{font:400 44px/1.05 "Jersey 15",system-ui,sans-serif;margin:0 0 8px}h2{font:400 32px/1.1 "Jersey 15",system-ui,sans-serif;color:#f2c94c;margin:44px 0 10px}h3{font:400 24px/1.1 "Jersey 15",system-ui,sans-serif;margin:0 0 6px}
+.sub{max-width:72ch;color:#cfc6a4;margin:0 0 14px}.cena{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}@media (max-width:820px){.cena{grid-template-columns:1fr}}
+canvas{width:100%;image-rendering:pixelated;display:block;background:#000}ul{margin:0;padding-left:20px;color:#cfc6a4}li{margin:4px 0}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}figure{margin:0}figcaption{margin-top:6px;color:#cfc6a4;font-size:15px}figcaption b{color:#efe4bf}
+button{font:700 16px "Alegreya Sans",system-ui,sans-serif;color:#efe4bf;background:#0d141b;border:1px solid #3a4652;padding:8px 14px;cursor:pointer;margin:0 8px 8px 0}button[aria-pressed=true]{background:#f2c94c;color:#05080c;border-color:#f2c94c}button:focus-visible{outline:2px solid #f2c94c;outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:10px 0}.est{color:#f2c94c;margin-left:6px}.sons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.sons p{margin:0 0 8px;color:#cfc6a4}</style>
+</head><body><main>
+<h1>Golpes com peso, ar e som</h1>
+<p class="sub">Fase 5. Tudo aqui é o jogo de verdade. O golpe agora tem peso, cada bairro ganha neblina e, onde há tempestade, raios. Cada lugar também ganha um som de fundo e passos próprios. Para ouvir, use os botões de som: o navegador só toca áudio depois de um clique.</p>
+<h2>O golpe</h2>
+<div class="cena"><figure><canvas id="c-luta"></canvas><figcaption>Agora: <b class="est" id="arma"></b></figcaption>
+<div class="barra"><button id="lento" aria-pressed="false">Câmera lenta</button><button id="som" aria-pressed="false">Ouvir os golpes</button></div></figure>
+<ul><li><strong>A tela para no acerto.</strong> Já parava um instante; agora o tempo depende do golpe. Arpão, leve: 0,05 s. Âncora, remo ou pelas costas: 0,09 s. O golpe que mata: 0,12 s.</li>
+<li><strong>Espirra para o lado do golpe.</strong> Um risco de luz e gotas do que o inimigo é feito: piche no calafate, ferrugem no caranguejo, sal na estátua, água no afogado.</li>
+<li><strong>Quem cai se desfaz.</strong> Os pedaços quicam, ficam no chão uns segundos e somem aos poucos. Fica também uma mancha.</li>
+<li><strong>Tremor conforme o peso</strong>, para quem deixa o tremor ligado nas opções.</li></ul></div>
+<h2>O ar de cada bairro</h2>
+<p class="sub">A neblina corre presa ao mundo e muda de cor e de altura em cada lugar. Na Rua, na Doca e na Estrada há tempestade: o raio acende tudo por um instante, e o trovão chega um segundo depois.</p>
+<div class="barra"><button id="raio">Chamar um raio agora</button></div>
+<div class="grade">
+<figure><canvas id="c-rua"></canvas><figcaption><b>Rua do porto.</b> Névoa baixa do mar, entrando pela mureta. Tempestade.</figcaption></figure>
+<figure><canvas id="c-doca"></canvas><figcaption><b>Doca seca.</b> Fumaça parda das oficinas, misturada à chuva. Tempestade.</figcaption></figure>
+<figure><canvas id="c-aqueduto"></canvas><figcaption><b>Aqueduto.</b> Vapor rente à água, quase parado.</figcaption></figure>
+<figure><canvas id="c-estrada"></canvas><figcaption><b>Estrada do sal.</b> Sal levantado pelo vento, rápido, e tempestade seca.</figcaption></figure>
+<figure><canvas id="c-fundo"></canvas><figcaption><b>Fundo do mar.</b> Turvo violeta, pesado.</figcaption></figure>
+</div>
+<h2>O som de cada lugar</h2>
+<div class="sons">
+<div><h3>Fundo contínuo</h3><p>Toca por baixo da música, sobe e desce devagar e troca de um bairro para o outro em dois segundos.</p>
+<button data-toca="amb:rua" aria-pressed="false">Rua: o mar na mureta</button><button data-toca="amb:doca" aria-pressed="false">Doca: vento nas frestas</button><button data-toca="amb:aqueduto" aria-pressed="false">Aqueduto: água longe</button><button data-toca="amb:estrada" aria-pressed="false">Estrada: vento no sal</button><button data-toca="amb:fundo" aria-pressed="false">Fundo: a pressão</button><button data-toca="amb:">Calar</button></div>
+<div><h3>Passos</h3><p>Baixos, um a cada passo, com o som do chão de cada lugar.</p>
+<button data-toca="passoPedra">Pedra (Rua, Sineira)</button><button data-toca="passoTabua">Tábua (Doca)</button><button data-toca="passoAgua">Água (Aqueduto, Cisterna)</button><button data-toca="passoSal">Sal (Estrada, Salina)</button><button data-toca="passoLodo">Lodo (Fundo, Cemitério)</button></div>
+<div><h3>De vez em quando</h3><p>Um som solto a cada 5 a 14 segundos, de um lado ou do outro.</p>
+<button data-toca="trovao">Trovão</button><button data-toca="gaivota">Gaivota (Rua)</button><button data-toca="rangido">Madeira cedendo (Doca)</button><button data-toca="gota">Gota (Aqueduto)</button><button data-toca="bolha">Bolha (Fundo)</button></div>
+</div>
+</main><script src="impacto.js"></script></body></html>

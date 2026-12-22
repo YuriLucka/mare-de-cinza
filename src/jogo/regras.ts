@@ -151,3 +151,6 @@ export const HABILIDADE = {
   estatuas: { vel: 9, toque: 11, lento: 1.5, fator: 0.5 }, // Viúva: as estátuas andam quando você dá as costas
   olho: { prepara: 1.2, raio: 14, dano: 16, cada: 4 }, // Cthulhu: o olho na poça marca onde o tentáculo sai
 };
+
+/** Quanto a tela para quando um golpe acerta, em segundos: leve, pesado (âncora, remo ou pelas costas) e o que mata. */
+export const IMPACTO = { leve: 0.05, pesado: 0.09, morte: 0.12 };
