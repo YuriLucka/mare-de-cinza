@@ -392,10 +392,12 @@ class Rua extends Phaser.Scene {
     this.texto.classList.toggle('estreita', !TOQUE && c.width < 720);
   }
   /** Cenas de história são 16:9: ficam no meio, com as margens da tela larga no escuro. */
-  cena(f: (g: CanvasRenderingContext2D) => void) {
+  cena(f: (g: CanvasRenderingContext2D) => void, margensPretas = false) {
     const g = this.tela.context; g.setTransform(1, 0, 0, 1, 0, 0);
     if (vista.m) { g.fillStyle = '#000'; g.fillRect(0, 0, vista.w, 180); g.setTransform(1, 0, 0, 1, vista.m, 0); }
     f(g); g.setTransform(1, 0, 0, 1, 0, 0);
+    // quem desenha o jogo por baixo (a abertura) suja as margens com a cena larga: elas voltam ao preto
+    if (margensPretas && vista.m) { g.fillStyle = '#000'; g.fillRect(0, 0, vista.m, 180); g.fillRect(vista.w - vista.m, 0, vista.m, 180); }
   }
   /** Devolve true enquanto a apresentação ocupa a tela. */
   apresenta(dt: number) {
@@ -408,7 +410,7 @@ class Rua extends Phaser.Scene {
     if (!a) return false;
     trilha(this.fase, a.t > a.revela ? 0 : -1); for (const s of a.passo(dt)) toca(s);
     if (a.fim) { this.abertura = null; return false; }
-    this.cena(g => a.desenha(g)); this.tela.refresh();
+    this.cena(g => a.desenha(g), true); this.tela.refresh();
     if (this.msg.textContent) this.msg.textContent = '';
     return true;
   }

@@ -1,5 +1,6 @@
 // Abertura cinematográfica do jogo (proposta). As cenas são as da Introducao; aqui entram os planos e cortes,
 // a câmera, a luz volumétrica, a legenda de cinema e a cartela com o nome do jogo.
+import { vista } from './vista';
 import { H } from './arte/pixel.js';
 import { Introducao, FRASES } from './introducao';
 import { letra } from './apresentacao';
@@ -24,7 +25,7 @@ export class Prologo extends Introducao {
   desenha(g: CanvasRenderingContext2D, t: number, dt: number) {
     const q0 = this.quadro;
     if (this.calma) { super.desenha(g, t, dt); return; } // sem animação: os quadros parados de antes
-    if (q0 >= FRASES.length) { super.desenha(g, t, dt); this.acabamento(g, t, entre((this.dura - this.k) / 0.8), false); return; }
+    if (q0 >= FRASES.length) { super.desenha(g, t, dt); this.acabamento(g, t, entre((this.dura - this.k) / 0.8), false, true); return; }
     quadro ??= Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
     this.preparaArte(); const q = quadro.getContext('2d')!, k = this.k;
     (this as any)[['vivo', 'apaga', 'lodo', 'sombras', 'chama'][q0]](q, k, t);
@@ -73,10 +74,12 @@ export class Prologo extends Introducao {
   }
 
   /** Grão de filme, cinza passando na frente, borda escura e as faixas. */
-  private acabamento(g: CanvasRenderingContext2D, t: number, faixa: number, cinza: boolean) {
-    for (let i = 0; i < 280; i++) { const x = H(i, Math.floor(t * 24), 1) * 320 | 0, y = H(i, Math.floor(t * 24), 2) * 180 | 0; g.fillStyle = i % 5 ? 'rgba(6,10,15,0.3)' : 'rgba(239,228,191,0.1)'; g.fillRect(x, y, 1, 1); }
+  /** Grão, cinza, vinheta e faixas. largo: a cena ocupa a tela larga inteira (a chegada à rua), e o acabamento também. */
+  private acabamento(g: CanvasRenderingContext2D, t: number, faixa: number, cinza: boolean, largo = false) {
+    const X0 = largo ? -vista.m : 0, W = largo ? vista.w : 320;
+    for (let i = 0; i < 280 * W / 320; i++) { const x = X0 + H(i, Math.floor(t * 24), 1) * W | 0, y = H(i, Math.floor(t * 24), 2) * 180 | 0; g.fillStyle = i % 5 ? 'rgba(6,10,15,0.3)' : 'rgba(239,228,191,0.1)'; g.fillRect(x, y, 1, 1); }
     if (cinza) for (let i = 0; i < 8; i++) { const s = H(i, 21), x = ((H(i, 22) * 360 + t * (8 + s * 14)) % 380) - 30, y = (H(i, 23) * 200 + t * (5 + s * 6)) % 200 - 10, r = 2 + s * 4, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(200,190,170,${0.1 + s * 0.12})`); gr.addColorStop(1, 'rgba(200,190,170,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
-    const v = g.createRadialGradient(160, 90, 70, 160, 90, 200); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); g.fillStyle = v; g.fillRect(0, 0, 320, 180);
-    const f = Math.round(BARRA * faixa); if (f > 0) { g.fillStyle = '#000'; g.fillRect(0, 0, 320, f); g.fillRect(0, 180 - f, 320, f); }
+    const v = g.createRadialGradient(160, 90, 70, 160, 90, 200); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); g.fillStyle = v; g.fillRect(X0, 0, W, 180);
+    const f = Math.round(BARRA * faixa); if (f > 0) { g.fillStyle = '#000'; g.fillRect(X0, 0, W, f); g.fillRect(X0, 180 - f, W, f); }
   }
 }
